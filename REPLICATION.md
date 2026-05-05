@@ -5,7 +5,7 @@ This repository has two different kinds of reproducibility.
 1. **Final-result reproducibility:** rebuild the committed tables, figures, and reports from the anonymized derived data.
 2. **Live experiment reproducibility:** recreate Codex runs from source repositories, degradations, prompts, agent logs, and oracle scoring.
 
-The root `Makefile` covers the first kind. It intentionally does not launch new agents, scrape GitHub, clone worktrees, or rebuild the private raw run store.
+The root `Makefile` covers both paths with separate targets. The default validation/rebuild targets do not launch new agents, scrape GitHub, clone worktrees, or rebuild the private raw run store. The explicit `llmj-live` and `swebench-live` targets are the live rerun entrypoints and may spend Codex/API time.
 
 ```bash
 make setup
@@ -126,49 +126,49 @@ The expanded pipeline below is what `make llmj-live` runs. Replace `owner/name` 
 REPO=owner/name
 REPO_SHORT=name
 
-uv run llm-judge scrape \
+uv run python -m src.cli scrape \
   --repo "$REPO" \
   --output-dir candidates \
   --max-prs 300
 
-uv run llm-judge evaluate \
+uv run python -m src.cli evaluate \
   --input-dir candidates \
   --output-dir results \
   --repo "$REPO_SHORT" \
   --provider claude-code
 
-uv run llm-judge deep-evaluate \
+uv run python -m src.cli deep-evaluate \
   --candidates-dir candidates \
   --results-dir results \
   --output-dir deep_results \
   --clones-dir clones \
   --repo "$REPO_SHORT"
 
-uv run llm-judge audit-repo \
+uv run python -m src.cli audit-repo \
   --repo "$REPO" \
   --clones-dir clones \
   --output-dir audit_results
 
-uv run llm-judge audit-naming \
+uv run python -m src.cli audit-naming \
   --repo "$REPO" \
   --clones-dir clones \
   --output-dir audit_results \
   --live
 
-uv run llm-judge probe-stage2 \
+uv run python -m src.cli probe-stage2 \
   --repo "$REPO" \
   --profiles-dir repo_profiles \
   --clones-dir clones \
   --output-dir probe_results/host_stage2_compare
 
-uv run llm-judge build-packet \
+uv run python -m src.cli build-packet \
   --repo "$REPO" \
   --results-dir results \
   --deep-results-dir deep_results \
   --readiness-dir audit_results \
   --output-dir packets
 
-uv run llm-judge build-run-plan \
+uv run python -m src.cli build-run-plan \
   --repo "$REPO" \
   --deep-results-dir deep_results \
   --packet-dir packets \
@@ -177,13 +177,13 @@ uv run llm-judge build-run-plan \
   --agent codex-cli \
   --replications 3
 
-uv run llm-judge materialize-runs \
+uv run python -m src.cli materialize-runs \
   --repo "$REPO" \
   --run-plan-dir run_plans \
   --clones-dir clones \
   --output-dir .
 
-uv run llm-judge execute-runs \
+uv run python -m src.cli execute-runs \
   --repo "$REPO" \
   --run-plan-dir run_plans \
   --clones-dir clones \
@@ -191,11 +191,11 @@ uv run llm-judge execute-runs \
   --agent codex-cli \
   --agent-timeout-seconds 1800
 
-uv run llm-judge parse-runs \
+uv run python -m src.cli parse-runs \
   --repo "$REPO" \
   --execution-dir .
 
-uv run llm-judge analyze-runs \
+uv run python -m src.cli analyze-runs \
   --repo "$REPO" \
   --stage6-dir .
 ```
@@ -204,13 +204,13 @@ The practical "before vs after" for live LLM-J runs is less about one old comman
 
 | Step | Command |
 | --- | --- |
-| Find candidate PRs | `uv run llm-judge scrape ...` |
-| Judge/select tasks | `uv run llm-judge evaluate ...` and `uv run llm-judge deep-evaluate ...` |
-| Check repo/degradation readiness | `uv run llm-judge audit-repo ...`, `audit-naming ...`, `probe-stage2 ...` |
-| Build experiment packet/plan | `uv run llm-judge build-packet ...`, `build-run-plan ...` |
-| Create degraded workspaces | `uv run llm-judge materialize-runs ...` |
-| Spend Codex runs | `uv run llm-judge execute-runs ... --agent codex-cli` |
-| Parse and summarize | `uv run llm-judge parse-runs ...`, `analyze-runs ...` |
+| Find candidate PRs | `uv run python -m src.cli scrape ...` |
+| Judge/select tasks | `uv run python -m src.cli evaluate ...` and `deep-evaluate ...` |
+| Check repo/degradation readiness | `uv run python -m src.cli audit-repo ...`, `audit-naming ...`, `probe-stage2 ...` |
+| Build experiment packet/plan | `uv run python -m src.cli build-packet ...`, `build-run-plan ...` |
+| Create degraded workspaces | `uv run python -m src.cli materialize-runs ...` |
+| Spend Codex runs | `uv run python -m src.cli execute-runs ... --agent codex-cli` |
+| Parse and summarize | `uv run python -m src.cli parse-runs ...`, `analyze-runs ...` |
 
 For the committed paper results, the source-of-truth final analysis is already present under `LLM-J/final_rq_analysis/`. Rebuild it with:
 
@@ -249,12 +249,19 @@ Dry setup/configuration check without spending Codex:
 make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 ```
 
+For smoke tests that should not touch the submission tree, set `OUTPUT_ROOT`:
+
+```bash
+make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0 OUTPUT_ROOT=/tmp/cs580-swebench-smoke
+```
+
 Backend-local equivalent:
 
 ```bash
 cd swebench-agent-readiness
 make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0 SKIP_AGENT=1
+make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0 SKIP_AGENT=1 OUTPUT_ROOT=/tmp/cs580-swebench-smoke
 ```
 
 The lower-level script still supports options such as `--output-root`, `--source-clone`, `--snapshot-path`, and `--skip-agent`:

@@ -68,7 +68,7 @@ make swebench-live INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 ```
 
-These commands only validate and rebuild analysis outputs. They do not launch new SWE-bench/Codex experiment runs.
+`make check` and `make rebuild` only validate and rebuild analysis outputs. They do not launch new SWE-bench/Codex experiment runs. The root `make swebench-live ...` target is the explicit live rerun entrypoint.
 
 `make rebuild` skips `build_manual_audit.py` because that script verifies raw agent logs under `runs/`, which are intentionally excluded from the anonymous repository. Use it only when running against the private raw artifact store.
 
@@ -98,6 +98,8 @@ make swebench-live INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 ```
 
 Use `make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0` for a dry materialization/configuration check. Use `PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py --help` for lower-level options.
+
+Set `OUTPUT_ROOT=/tmp/cs580-swebench-smoke` when you want a disposable smoke run outside the submission tree.
 
 The SWE-bench backend is intentionally profile-backed. Unsupported tasks may need new eligibility/profile JSON and environment triage before they can be compared fairly.
 

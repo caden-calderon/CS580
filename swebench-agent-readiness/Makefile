@@ -2,7 +2,8 @@ INSTANCE ?=
 CONDITION ?= naming
 REP ?= 0
 SKIP_AGENT ?= 0
-RUN_CELL_FLAGS := $(if $(filter 1 true yes,$(SKIP_AGENT)),--skip-agent,)
+OUTPUT_ROOT ?= .
+RUN_CELL_FLAGS := --output-root "$(OUTPUT_ROOT)" $(if $(filter 1 true yes,$(SKIP_AGENT)),--skip-agent,)
 
 .PHONY: help check rebuild run-cell require-instance
 
@@ -12,6 +13,7 @@ help:
 	@echo "  make rebuild  Rebuild final-analysis tables, manifests, figures, and validation"
 	@echo "  make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0"
 	@echo "  make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0 SKIP_AGENT=1"
+	@echo "  make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0 OUTPUT_ROOT=/tmp/smoke"
 
 check:
 	PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py

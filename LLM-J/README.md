@@ -68,7 +68,7 @@ make llmj-plan REPO=owner/name
 make llmj-live REPO=owner/name AGENT=codex-cli REPLICATIONS=3
 ```
 
-These commands only validate and rebuild analysis outputs. They do not onboard repos, collect new Stage 5 runs, or copy raw worktrees into the final analysis bundle.
+`make check` and `make rebuild` only validate and rebuild analysis outputs. They do not onboard repos, collect new Stage 5 runs, or copy raw worktrees into the final analysis bundle. The root `make llmj-live ...` target is the explicit live rerun entrypoint.
 
 `make check` runs the unit tests and compiles the final-analysis scripts. The older custom-repo lane still has historical long-line formatting that is not part of the reproducibility contract, so lint is kept out of the default submission check.
 
@@ -95,7 +95,7 @@ The pipeline code expects a GitHub token for fresh scraping. Final-analysis rebu
 
 ## Live Agent Pipeline
 
-The actual custom-repo agent pipeline is exposed through the `llm-judge` CLI. See `../REPLICATION.md` for the full command sequence from PR scraping through `execute-runs`, `parse-runs`, and `analyze-runs`.
+The actual custom-repo agent pipeline is exposed through `uv run python -m src.cli`. See `../REPLICATION.md` for the full command sequence from PR scraping through `execute-runs`, `parse-runs`, and `analyze-runs`.
 
 Shortest root command:
 

@@ -58,9 +58,9 @@ make combined-rebuild
 make combined-stats
 ```
 
-The `Makefile` is only a thin wrapper around the backend scripts. It does not launch new agent runs, collect new SWE-bench cells, clone raw worktrees, or contact LLM APIs.
+The default validation and rebuild targets do not launch new agent runs, collect new SWE-bench cells, clone raw worktrees, or contact LLM APIs. The explicit `llmj-live` and `swebench-live` targets are the live rerun entrypoints and may spend Codex/API time.
 
-For actual live agent reruns, use `REPLICATION.md`. In short: LLM-J has a repo-level CLI pipeline (`llm-judge scrape`, `build-run-plan`, `materialize-runs`, `execute-runs`, `parse-runs`, `analyze-runs`), while the SWE-bench backend exposes a one-cell Codex/oracle wrapper plus reusable harness modules.
+For live agent reruns, use `REPLICATION.md`. In short: LLM-J has a repo-level CLI pipeline (`python -m src.cli scrape`, `build-run-plan`, `materialize-runs`, `execute-runs`, `parse-runs`, `analyze-runs`), while the SWE-bench backend exposes a one-cell Codex/oracle wrapper plus reusable harness modules.
 
 ## Which Pipeline Do I Use?
 

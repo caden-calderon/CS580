@@ -10,6 +10,7 @@ AGENT_TIMEOUT ?= 1800
 INSTANCE ?=
 CONDITION ?= naming
 REP ?= 0
+OUTPUT_ROOT ?= .
 
 .PHONY: help setup llmj-check llmj-rebuild llmj-plan llmj-live swebench-check swebench-rebuild swebench-live swebench-dry combined-rebuild combined-stats all-check all-rebuild
 
@@ -62,10 +63,10 @@ swebench-rebuild:
 	cd swebench-agent-readiness && PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
 
 swebench-live:
-	cd swebench-agent-readiness && $(MAKE) run-cell INSTANCE="$(INSTANCE)" CONDITION="$(CONDITION)" REP="$(REP)"
+	cd swebench-agent-readiness && $(MAKE) run-cell INSTANCE="$(INSTANCE)" CONDITION="$(CONDITION)" REP="$(REP)" OUTPUT_ROOT="$(OUTPUT_ROOT)"
 
 swebench-dry:
-	cd swebench-agent-readiness && $(MAKE) run-cell INSTANCE="$(INSTANCE)" CONDITION="$(CONDITION)" REP="$(REP)" SKIP_AGENT=1
+	cd swebench-agent-readiness && $(MAKE) run-cell INSTANCE="$(INSTANCE)" CONDITION="$(CONDITION)" REP="$(REP)" OUTPUT_ROOT="$(OUTPUT_ROOT)" SKIP_AGENT=1
 
 combined-rebuild:
 	cd swebench-agent-readiness && uv run python ../combined_analysis/scripts/build_combined_analysis.py

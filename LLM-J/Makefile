@@ -28,17 +28,17 @@ require-repo:
 	@test -n "$(REPO)" || (echo "Set REPO, for example: make live-pipeline REPO=psf/requests AGENT=codex-cli REPLICATIONS=3" && exit 1)
 
 live-plan: require-repo
-	uv run llm-judge scrape --repo "$(REPO)" --output-dir candidates --max-prs "$(MAX_PRS)"
-	uv run llm-judge evaluate --input-dir candidates --output-dir results --repo "$(REPO_SHORT)" --provider "$(JUDGE_PROVIDER)"
-	uv run llm-judge deep-evaluate --candidates-dir candidates --results-dir results --output-dir deep_results --clones-dir clones --repo "$(REPO_SHORT)"
-	uv run llm-judge audit-repo --repo "$(REPO)" --clones-dir clones --output-dir audit_results
-	uv run llm-judge audit-naming --repo "$(REPO)" --clones-dir clones --output-dir audit_results --live
-	uv run llm-judge probe-stage2 --repo "$(REPO)" --profiles-dir repo_profiles --clones-dir clones --output-dir probe_results/host_stage2_compare
-	uv run llm-judge build-packet --repo "$(REPO)" --results-dir results --deep-results-dir deep_results --readiness-dir audit_results --output-dir packets
-	uv run llm-judge build-run-plan --repo "$(REPO)" --deep-results-dir deep_results --packet-dir packets --candidates-dir candidates --output-dir run_plans --agent "$(AGENT)" --replications "$(REPLICATIONS)"
+	uv run python -m src.cli scrape --repo "$(REPO)" --output-dir candidates --max-prs "$(MAX_PRS)"
+	uv run python -m src.cli evaluate --input-dir candidates --output-dir results --repo "$(REPO_SHORT)" --provider "$(JUDGE_PROVIDER)"
+	uv run python -m src.cli deep-evaluate --candidates-dir candidates --results-dir results --output-dir deep_results --clones-dir clones --repo "$(REPO_SHORT)"
+	uv run python -m src.cli audit-repo --repo "$(REPO)" --clones-dir clones --output-dir audit_results
+	uv run python -m src.cli audit-naming --repo "$(REPO)" --clones-dir clones --output-dir audit_results --live
+	uv run python -m src.cli probe-stage2 --repo "$(REPO)" --profiles-dir repo_profiles --clones-dir clones --output-dir probe_results/host_stage2_compare
+	uv run python -m src.cli build-packet --repo "$(REPO)" --results-dir results --deep-results-dir deep_results --readiness-dir audit_results --output-dir packets
+	uv run python -m src.cli build-run-plan --repo "$(REPO)" --deep-results-dir deep_results --packet-dir packets --candidates-dir candidates --output-dir run_plans --agent "$(AGENT)" --replications "$(REPLICATIONS)"
 
 live-pipeline: live-plan
-	uv run llm-judge materialize-runs --repo "$(REPO)" --run-plan-dir run_plans --clones-dir clones --output-dir .
-	uv run llm-judge execute-runs --repo "$(REPO)" --run-plan-dir run_plans --clones-dir clones --output-dir . --agent "$(AGENT)" --agent-timeout-seconds "$(AGENT_TIMEOUT)"
-	uv run llm-judge parse-runs --repo "$(REPO)" --execution-dir .
-	uv run llm-judge analyze-runs --repo "$(REPO)" --stage6-dir .
+	uv run python -m src.cli materialize-runs --repo "$(REPO)" --run-plan-dir run_plans --clones-dir clones --output-dir .
+	uv run python -m src.cli execute-runs --repo "$(REPO)" --run-plan-dir run_plans --clones-dir clones --output-dir . --agent "$(AGENT)" --agent-timeout-seconds "$(AGENT_TIMEOUT)"
+	uv run python -m src.cli parse-runs --repo "$(REPO)" --execution-dir .
+	uv run python -m src.cli analyze-runs --repo "$(REPO)" --stage6-dir .
