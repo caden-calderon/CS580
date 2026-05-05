@@ -49,6 +49,7 @@ make llmj-rebuild
 make swebench-check
 make swebench-rebuild
 make combined-rebuild
+make combined-stats
 ```
 
 The `Makefile` is only a thin wrapper around the backend scripts. It does not launch new agent runs, collect new SWE-bench cells, clone raw worktrees, or contact LLM APIs.

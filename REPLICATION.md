@@ -11,6 +11,7 @@ The root `Makefile` covers the first kind. It intentionally does not launch new 
 make setup
 make all-check
 make all-rebuild
+make combined-stats
 ```
 
 Live reruns require more: authenticated Codex CLI, network access, GitHub access, enough disk for cloned repositories and run worktrees, and backend-specific task/repository profiles.

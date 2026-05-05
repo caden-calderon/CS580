@@ -10,6 +10,7 @@ dependencies = [
     "numpy>=1.26.0",
     "pandas>=2.0.0",
     "rope>=1.13.0",
+    "scipy>=1.11.0",
     "swebench==4.1.0",
 ]
 

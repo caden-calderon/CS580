@@ -1,6 +1,6 @@
 PYTHON ?= python
 
-.PHONY: help setup llmj-check llmj-rebuild swebench-check swebench-rebuild combined-rebuild all-check all-rebuild
+.PHONY: help setup llmj-check llmj-rebuild swebench-check swebench-rebuild combined-rebuild combined-stats all-check all-rebuild
 
 help:
 	@echo "Common targets:"
@@ -10,6 +10,7 @@ help:
 	@echo "  make swebench-check    Validate the SWE-bench backend exports, lint, and tests"
 	@echo "  make swebench-rebuild  Rebuild SWE-bench final-analysis artifacts"
 	@echo "  make combined-rebuild  Rebuild combined cross-backend analysis"
+	@echo "  make combined-stats    Rebuild combined statistical-test outputs"
 	@echo "  make all-check         Run both backend validation suites"
 	@echo "  make all-rebuild       Rebuild both backends and the combined analysis"
 
@@ -42,6 +43,10 @@ swebench-rebuild:
 combined-rebuild:
 	cd swebench-agent-readiness && uv run python ../combined_analysis/scripts/build_combined_analysis.py
 
+combined-stats:
+	cd swebench-agent-readiness && uv run python ../combined_analysis/statistical_tests/signed_rank/run_signed_rank_tests.py
+	cd swebench-agent-readiness && uv run python ../combined_analysis/statistical_tests/rq2_correlation/run_rq2_correlation.py
+
 all-check: llmj-check swebench-check
 
-all-rebuild: llmj-rebuild swebench-rebuild combined-rebuild
+all-rebuild: llmj-rebuild swebench-rebuild combined-rebuild combined-stats
