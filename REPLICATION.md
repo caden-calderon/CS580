@@ -59,6 +59,20 @@ make combined-stats
 
 Those commands rebuild the paper artifacts. They do not spend Codex runs.
 
+For live runs, the short commands are:
+
+```bash
+make llmj-live REPO=owner/name AGENT=codex-cli REPLICATIONS=3
+make swebench-live INSTANCE=psf__requests-1142 CONDITION=naming REP=0
+```
+
+Useful dry/planning commands:
+
+```bash
+make llmj-plan REPO=owner/name AGENT=codex-cli REPLICATIONS=3
+make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0
+```
+
 ## Important Caveat
 
 This project is not a universal "run any Python repo" product. It is a research pipeline that was made reproducible for the repositories and tasks in the study.
@@ -81,7 +95,32 @@ cp .env.example .env
 
 Set any credentials needed for fresh scraping and judging in `.env`. At minimum, fresh GitHub scraping expects a GitHub token. Live agent execution expects a locally installed and authenticated Codex CLI.
 
-A full repo pipeline has this shape. Replace `owner/name` with your repository and set `REPO_SHORT` to the short name used in candidate/result filenames:
+The one-command path from the repository root is:
+
+```bash
+make llmj-live REPO=owner/name AGENT=codex-cli REPLICATIONS=3
+```
+
+To stop after candidate selection, audits, and run-plan creation, use:
+
+```bash
+make llmj-plan REPO=owner/name AGENT=codex-cli REPLICATIONS=3
+```
+
+Optional knobs:
+
+```bash
+make llmj-live \
+  REPO=owner/name \
+  REPO_SHORT=name \
+  JUDGE_PROVIDER=claude-code \
+  AGENT=codex-cli \
+  REPLICATIONS=3 \
+  MAX_PRS=300 \
+  AGENT_TIMEOUT=1800
+```
+
+The expanded pipeline below is what `make llmj-live` runs. Replace `owner/name` with your repository and set `REPO_SHORT` if the default short name is not right for your artifact filenames:
 
 ```bash
 REPO=owner/name
@@ -198,34 +237,32 @@ make swebench-check
 make swebench-rebuild
 ```
 
-For a live one-cell rerun, use the wrapper in `scripts/run_codex_oracle_cell.py`. It fetches the SWE-bench task snapshot, loads the committed eligibility profile, materializes clean and degraded workspaces, prepares the Python environment, runs Codex on both workspaces, replays the oracle tests, and writes comparison artifacts.
+For a live one-cell rerun, use the root `make` target. It fetches the SWE-bench task snapshot, loads the committed eligibility profile, materializes clean and degraded workspaces, prepares the Python environment, runs Codex on both workspaces, replays the oracle tests, and writes comparison artifacts.
 
 ```bash
-PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py \
-  --instance-id psf__requests-1142 \
-  --condition naming \
-  --replication-index 0
+make swebench-live INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 ```
 
-Equivalent `make` form:
+Dry setup/configuration check without spending Codex:
 
 ```bash
+make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0
+```
+
+Backend-local equivalent:
+
+```bash
+cd swebench-agent-readiness
 make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0
+make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0 SKIP_AGENT=1
 ```
 
-Useful options:
+The lower-level script still supports options such as `--output-root`, `--source-clone`, `--snapshot-path`, and `--skip-agent`:
 
 ```bash
-PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py \
-  --instance-id psf__requests-1142 \
-  --condition naming \
-  --replication-index 0 \
-  --output-root runs_reproduction \
-  --source-clone /path/to/local/requests-clone \
-  --skip-agent
+cd swebench-agent-readiness
+PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py --help
 ```
-
-`--skip-agent` materializes workspaces and writes Codex execution specs without spending agent time. It is the safest way to test that a cell is configured correctly before launching Codex.
 
 The SWE-bench backend is less productized than the LLM-J backend. Its reusable modules are in `src/`, its supported task profiles are in `src/profiles/`, and historical full-matrix execution provenance is archived under `archive/provenance/`. Recreating the full matrix means iterating the supported `instance_id`, condition, and replication combinations, then rebuilding the final exports and figures.
 

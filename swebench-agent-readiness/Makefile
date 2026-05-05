@@ -1,6 +1,8 @@
 INSTANCE ?=
 CONDITION ?= naming
 REP ?= 0
+SKIP_AGENT ?= 0
+RUN_CELL_FLAGS := $(if $(filter 1 true yes,$(SKIP_AGENT)),--skip-agent,)
 
 .PHONY: help check rebuild run-cell require-instance
 
@@ -9,6 +11,7 @@ help:
 	@echo "  make check    Validate exports, lint, and tests"
 	@echo "  make rebuild  Rebuild final-analysis tables, manifests, figures, and validation"
 	@echo "  make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0"
+	@echo "  make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0 SKIP_AGENT=1"
 
 check:
 	PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
@@ -27,4 +30,4 @@ require-instance:
 	@test -n "$(INSTANCE)" || (echo "Set INSTANCE, for example: make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0" && exit 1)
 
 run-cell: require-instance
-	PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py --instance-id "$(INSTANCE)" --condition "$(CONDITION)" --replication-index "$(REP)"
+	PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py --instance-id "$(INSTANCE)" --condition "$(CONDITION)" --replication-index "$(REP)" $(RUN_CELL_FLAGS)

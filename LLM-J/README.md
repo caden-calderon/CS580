@@ -64,6 +64,8 @@ From the repository root, the same tasks are available as:
 ```bash
 make llmj-check
 make llmj-rebuild
+make llmj-plan REPO=owner/name
+make llmj-live REPO=owner/name AGENT=codex-cli REPLICATIONS=3
 ```
 
 These commands only validate and rebuild analysis outputs. They do not onboard repos, collect new Stage 5 runs, or copy raw worktrees into the final analysis bundle.
@@ -94,5 +96,11 @@ The pipeline code expects a GitHub token for fresh scraping. Final-analysis rebu
 ## Live Agent Pipeline
 
 The actual custom-repo agent pipeline is exposed through the `llm-judge` CLI. See `../REPLICATION.md` for the full command sequence from PR scraping through `execute-runs`, `parse-runs`, and `analyze-runs`.
+
+Shortest root command:
+
+```bash
+make llmj-live REPO=owner/name AGENT=codex-cli REPLICATIONS=3
+```
 
 Unsupported repositories may require a new or updated `repo_profiles/` entry before historical setup, degradation, and scoring are reliable.

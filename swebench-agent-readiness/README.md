@@ -64,6 +64,8 @@ From the repository root, the same tasks are available as:
 ```bash
 make swebench-check
 make swebench-rebuild
+make swebench-live INSTANCE=psf__requests-1142 CONDITION=naming REP=0
+make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 ```
 
 These commands only validate and rebuild analysis outputs. They do not launch new SWE-bench/Codex experiment runs.
@@ -92,10 +94,10 @@ PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
 The public live-rerun wrapper runs one supported SWE-bench task, one degradation, and one replication through materialization, Codex execution, oracle replay, and comparison artifact writing:
 
 ```bash
-make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0
+make swebench-live INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 ```
 
-Use `PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py --help` for the lower-level options, including `--skip-agent` for a dry materialization/configuration check.
+Use `make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0` for a dry materialization/configuration check. Use `PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py --help` for lower-level options.
 
 The SWE-bench backend is intentionally profile-backed. Unsupported tasks may need new eligibility/profile JSON and environment triage before they can be compared fairly.
 

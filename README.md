@@ -48,8 +48,12 @@ Common focused commands:
 ```bash
 make llmj-check
 make llmj-rebuild
+make llmj-plan REPO=owner/name
+make llmj-live REPO=owner/name AGENT=codex-cli REPLICATIONS=3
 make swebench-check
 make swebench-rebuild
+make swebench-live INSTANCE=psf__requests-1142 CONDITION=naming REP=0
+make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 make combined-rebuild
 make combined-stats
 ```
