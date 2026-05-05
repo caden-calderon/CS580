@@ -30,7 +30,8 @@ The old split handoff docs and run-era notes were moved to `archive/`. Historica
 ## Repository Map
 
 - `final_rq_analysis/`: final report, appendices, generated figures, generated tables, derived data, and rebuild scripts.
-- `src/`: reusable pipeline code for scraping, judging, deep evaluation, repo readiness, and run planning.
+- `src/`: reusable pipeline code for scraping, judging, deep evaluation, repo readiness, degradations, and run planning.
+- `src/degradation/`: LLM-J custom-repo degradation helpers used by Stage 4.
 - `tests/`: unit tests for the reusable code.
 - `docs/`: current pipeline and contract documentation.
 - `candidates/`, `results/`, `deep_results/`: lightweight candidate and selection artifacts.

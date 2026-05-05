@@ -287,7 +287,7 @@ def _relative_posix(path: Path) -> str:
 
 
 def _degradation_root() -> Path:
-    return Path(__file__).resolve().parents[3] / "degradation"
+    return Path(__file__).resolve().parents[1] / "degradation"
 
 
 def _load_degradation_module(module_name: str) -> Any:

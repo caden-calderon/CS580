@@ -100,7 +100,7 @@ def _run_child_repo_readiness(
 
 
 def _repo_readiness_script_path() -> Path:
-    return Path(__file__).resolve().parents[3] / "degradation" / "repo_readiness.py"
+    return Path(__file__).resolve().parents[1] / "degradation" / "repo_readiness.py"
 
 
 def _resolve_head_commit(bare_repo: Path) -> str:

@@ -16,6 +16,49 @@ make combined-stats
 
 Live reruns require more: authenticated Codex CLI, network access, GitHub access, enough disk for cloned repositories and run worktrees, and backend-specific task/repository profiles.
 
+## Before And After Commands
+
+Before this cleanup, the common path was a mix of backend-local `uv run ...` commands, `PYTHONPATH=.` prefixes, and archived helper scripts. For example:
+
+```bash
+cd LLM-J
+uv run python final_rq_analysis/scripts/build_analysis_tables.py
+uv run python final_rq_analysis/scripts/build_figures.py
+
+cd ../swebench-agent-readiness
+PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
+PYTHONPATH=. uv run --extra dev ruff check src tests final_analysis/scripts
+PYTHONPATH=. uv run --extra dev pytest
+PYTHONPATH=. uv run python final_analysis/scripts/build_analysis_tables.py
+PYTHONPATH=. uv run python final_analysis/scripts/build_case_study_manifests.py
+PYTHONPATH=. uv run python final_analysis/scripts/enrich_rq2_metrics.py
+PYTHONPATH=. uv run python final_analysis/scripts/build_figures.py
+PYTHONPATH=. uv run python final_analysis/scripts/organize_outputs.py
+
+uv run python ../combined_analysis/scripts/build_combined_analysis.py
+```
+
+After cleanup, final-result reproduction is:
+
+```bash
+make setup
+make all-check
+make all-rebuild
+```
+
+Focused rebuilds are:
+
+```bash
+make llmj-check
+make llmj-rebuild
+make swebench-check
+make swebench-rebuild
+make combined-rebuild
+make combined-stats
+```
+
+Those commands rebuild the paper artifacts. They do not spend Codex runs.
+
 ## Important Caveat
 
 This project is not a universal "run any Python repo" product. It is a research pipeline that was made reproducible for the repositories and tasks in the study.
@@ -26,7 +69,7 @@ That limitation is part of the result, not a defect to hide: agent-readiness exp
 
 ## Custom-Repo Backend: LLM-J
 
-Use this backend when you want to start from a GitHub Python repository, scrape historical PRs, choose suitable tasks, build degraded historical workspaces, run Codex, and score against hidden restored tests.
+Use this backend when you have a normal GitHub Python repository and want end-to-end full results: scrape historical PRs, choose suitable tasks, build degraded historical workspaces, run Codex, parse logs, and score against hidden restored tests.
 
 Run from `LLM-J/`:
 
@@ -38,7 +81,7 @@ cp .env.example .env
 
 Set any credentials needed for fresh scraping and judging in `.env`. At minimum, fresh GitHub scraping expects a GitHub token. Live agent execution expects a locally installed and authenticated Codex CLI.
 
-A full repo pipeline has this shape:
+A full repo pipeline has this shape. Replace `owner/name` with your repository and set `REPO_SHORT` to the short name used in candidate/result filenames:
 
 ```bash
 REPO=owner/name
@@ -118,6 +161,18 @@ uv run llm-judge analyze-runs \
   --stage6-dir .
 ```
 
+The practical "before vs after" for live LLM-J runs is less about one old command becoming one new command, and more about having a documented sequence instead of remembering scattered Stage 4/5/6 invocations:
+
+| Step | Command |
+| --- | --- |
+| Find candidate PRs | `uv run llm-judge scrape ...` |
+| Judge/select tasks | `uv run llm-judge evaluate ...` and `uv run llm-judge deep-evaluate ...` |
+| Check repo/degradation readiness | `uv run llm-judge audit-repo ...`, `audit-naming ...`, `probe-stage2 ...` |
+| Build experiment packet/plan | `uv run llm-judge build-packet ...`, `build-run-plan ...` |
+| Create degraded workspaces | `uv run llm-judge materialize-runs ...` |
+| Spend Codex runs | `uv run llm-judge execute-runs ... --agent codex-cli` |
+| Parse and summarize | `uv run llm-judge parse-runs ...`, `analyze-runs ...` |
+
 For the committed paper results, the source-of-truth final analysis is already present under `LLM-J/final_rq_analysis/`. Rebuild it with:
 
 ```bash
@@ -127,7 +182,7 @@ make llmj-rebuild
 
 ## SWE-bench Backend
 
-Use this backend when you want paired clean-vs-degraded Codex runs on SWE-bench Verified tasks.
+Use this backend when you want paired clean-vs-degraded Codex runs on supported SWE-bench Verified task IDs. If you have an arbitrary GitHub repo rather than a SWE-bench instance ID, use LLM-J instead.
 
 Run from `swebench-agent-readiness/`:
 

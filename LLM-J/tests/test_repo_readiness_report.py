@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def _load_repo_readiness_module():
-    module_path = Path(__file__).resolve().parents[2] / "degradation" / "repo_readiness.py"
+    module_path = Path(__file__).resolve().parents[1] / "src" / "degradation" / "repo_readiness.py"
     module_dir = str(module_path.parent)
     if module_dir not in sys.path:
         sys.path.insert(0, module_dir)

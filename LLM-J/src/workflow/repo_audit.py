@@ -155,7 +155,7 @@ def _build_audit_environment(*, output_path: Path, live: bool) -> dict[str, str]
 
 
 def _naming_audit_script_path() -> Path:
-    return Path(__file__).resolve().parents[3] / "degradation" / "naming_audit.py"
+    return Path(__file__).resolve().parents[1] / "degradation" / "naming_audit.py"
 
 
 def _resolve_head_commit(bare_repo: Path) -> str:

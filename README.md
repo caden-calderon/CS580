@@ -2,11 +2,13 @@
 
 This anonymous repository contains the final handoff package for the agent-readiness degradation study.
 
-Start with the whole-study synthesis:
+If you just opened this repository, read in this order:
 
 1. `combined_analysis/REPORT.md`
 2. `combined_analysis/tables/README.md`
 3. `combined_analysis/figures/README.md`
+4. `combined_analysis/statistical_tests/README.md`
+5. `REPLICATION.md`
 
 Backend-specific details live here:
 
@@ -55,6 +57,12 @@ make combined-stats
 The `Makefile` is only a thin wrapper around the backend scripts. It does not launch new agent runs, collect new SWE-bench cells, clone raw worktrees, or contact LLM APIs.
 
 For actual live agent reruns, use `REPLICATION.md`. In short: LLM-J has a repo-level CLI pipeline (`llm-judge scrape`, `build-run-plan`, `materialize-runs`, `execute-runs`, `parse-runs`, `analyze-runs`), while the SWE-bench backend exposes a one-cell Codex/oracle wrapper plus reusable harness modules.
+
+## Which Pipeline Do I Use?
+
+Use `LLM-J/` if you have a normal GitHub Python repository and want to scrape historical PRs, select tasks, degrade the repo, run Codex, and score the results.
+
+Use `swebench-agent-readiness/` if you want to reproduce paired clean-vs-degraded runs for supported SWE-bench Verified task IDs.
 
 ## Manual Commands
 
