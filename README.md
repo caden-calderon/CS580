@@ -1,4 +1,4 @@
-# Agent Readiness Study
+# CS580 Anonymous Agent Readiness Study
 
 This anonymous repository contains the final handoff package for the agent-readiness degradation study.
 
@@ -15,6 +15,7 @@ Backend-specific details live here:
 - `swebench-agent-readiness/`: SWE-bench backend using SWE-bench Verified tasks.
 - `swebench-agent-readiness/final_analysis/REPORT.md`: SWE-bench final report.
 - `factory_ai_readiness_reports/`: repository-level readiness reports used as part of the custom-repo evidence package.
+- `REPLICATION.md`: live rerun commands and caveats.
 
 ## Short Result
 
@@ -51,6 +52,8 @@ make combined-rebuild
 ```
 
 The `Makefile` is only a thin wrapper around the backend scripts. It does not launch new agent runs, collect new SWE-bench cells, clone raw worktrees, or contact LLM APIs.
+
+For actual live agent reruns, use `REPLICATION.md`. In short: LLM-J has a repo-level CLI pipeline (`llm-judge scrape`, `build-run-plan`, `materialize-runs`, `execute-runs`, `parse-runs`, `analyze-runs`), while the SWE-bench backend exposes a one-cell Codex/oracle wrapper plus reusable harness modules.
 
 ## Manual Commands
 

@@ -1,0 +1,186 @@
+# Replication Guide
+
+This repository has two different kinds of reproducibility.
+
+1. **Final-result reproducibility:** rebuild the committed tables, figures, and reports from the anonymized derived data.
+2. **Live experiment reproducibility:** recreate Codex runs from source repositories, degradations, prompts, agent logs, and oracle scoring.
+
+The root `Makefile` covers the first kind. It intentionally does not launch new agents, scrape GitHub, clone worktrees, or rebuild the private raw run store.
+
+```bash
+make setup
+make all-check
+make all-rebuild
+```
+
+Live reruns require more: authenticated Codex CLI, network access, GitHub access, enough disk for cloned repositories and run worktrees, and backend-specific task/repository profiles.
+
+## Important Caveat
+
+This project is not a universal "run any Python repo" product. It is a research pipeline that was made reproducible for the repositories and tasks in the study.
+
+The hard part was not just writing a generic degradation script. Historical Python repositories differ in build systems, dependency pins, test runners, packaging layout, Python version support, generated files, and brittle install behavior. Several supported repositories needed profile entries or narrow compatibility fixes before the same pipeline shape worked cleanly. If you point the live pipeline at an unsupported repository or an unsupported SWE-bench task, expect to do admission checks and possibly add repo/task-specific profile data before the run is meaningful.
+
+That limitation is part of the result, not a defect to hide: agent-readiness experiments need both clean abstractions and honest per-repo execution contracts.
+
+## Custom-Repo Backend: LLM-J
+
+Use this backend when you want to start from a GitHub Python repository, scrape historical PRs, choose suitable tasks, build degraded historical workspaces, run Codex, and score against hidden restored tests.
+
+Run from `LLM-J/`:
+
+```bash
+cd LLM-J
+uv sync --extra dev
+cp .env.example .env
+```
+
+Set any credentials needed for fresh scraping and judging in `.env`. At minimum, fresh GitHub scraping expects a GitHub token. Live agent execution expects a locally installed and authenticated Codex CLI.
+
+A full repo pipeline has this shape:
+
+```bash
+REPO=owner/name
+REPO_SHORT=name
+
+uv run llm-judge scrape \
+  --repo "$REPO" \
+  --output-dir candidates \
+  --max-prs 300
+
+uv run llm-judge evaluate \
+  --input-dir candidates \
+  --output-dir results \
+  --repo "$REPO_SHORT" \
+  --provider claude-code
+
+uv run llm-judge deep-evaluate \
+  --candidates-dir candidates \
+  --results-dir results \
+  --output-dir deep_results \
+  --clones-dir clones \
+  --repo "$REPO_SHORT"
+
+uv run llm-judge audit-repo \
+  --repo "$REPO" \
+  --clones-dir clones \
+  --output-dir audit_results
+
+uv run llm-judge audit-naming \
+  --repo "$REPO" \
+  --clones-dir clones \
+  --output-dir audit_results \
+  --live
+
+uv run llm-judge probe-stage2 \
+  --repo "$REPO" \
+  --profiles-dir repo_profiles \
+  --clones-dir clones \
+  --output-dir probe_results/host_stage2_compare
+
+uv run llm-judge build-packet \
+  --repo "$REPO" \
+  --results-dir results \
+  --deep-results-dir deep_results \
+  --readiness-dir audit_results \
+  --output-dir packets
+
+uv run llm-judge build-run-plan \
+  --repo "$REPO" \
+  --deep-results-dir deep_results \
+  --packet-dir packets \
+  --candidates-dir candidates \
+  --output-dir run_plans \
+  --agent codex-cli \
+  --replications 3
+
+uv run llm-judge materialize-runs \
+  --repo "$REPO" \
+  --run-plan-dir run_plans \
+  --clones-dir clones \
+  --output-dir .
+
+uv run llm-judge execute-runs \
+  --repo "$REPO" \
+  --run-plan-dir run_plans \
+  --clones-dir clones \
+  --output-dir . \
+  --agent codex-cli \
+  --agent-timeout-seconds 1800
+
+uv run llm-judge parse-runs \
+  --repo "$REPO" \
+  --execution-dir .
+
+uv run llm-judge analyze-runs \
+  --repo "$REPO" \
+  --stage6-dir .
+```
+
+For the committed paper results, the source-of-truth final analysis is already present under `LLM-J/final_rq_analysis/`. Rebuild it with:
+
+```bash
+make llmj-check
+make llmj-rebuild
+```
+
+## SWE-bench Backend
+
+Use this backend when you want paired clean-vs-degraded Codex runs on SWE-bench Verified tasks.
+
+Run from `swebench-agent-readiness/`:
+
+```bash
+cd swebench-agent-readiness
+uv sync --extra dev
+```
+
+The committed final analysis is rebuilt with:
+
+```bash
+make swebench-check
+make swebench-rebuild
+```
+
+For a live one-cell rerun, use the wrapper in `scripts/run_codex_oracle_cell.py`. It fetches the SWE-bench task snapshot, loads the committed eligibility profile, materializes clean and degraded workspaces, prepares the Python environment, runs Codex on both workspaces, replays the oracle tests, and writes comparison artifacts.
+
+```bash
+PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py \
+  --instance-id psf__requests-1142 \
+  --condition naming \
+  --replication-index 0
+```
+
+Equivalent `make` form:
+
+```bash
+make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0
+```
+
+Useful options:
+
+```bash
+PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py \
+  --instance-id psf__requests-1142 \
+  --condition naming \
+  --replication-index 0 \
+  --output-root runs_reproduction \
+  --source-clone /path/to/local/requests-clone \
+  --skip-agent
+```
+
+`--skip-agent` materializes workspaces and writes Codex execution specs without spending agent time. It is the safest way to test that a cell is configured correctly before launching Codex.
+
+The SWE-bench backend is less productized than the LLM-J backend. Its reusable modules are in `src/`, its supported task profiles are in `src/profiles/`, and historical full-matrix execution provenance is archived under `archive/provenance/`. Recreating the full matrix means iterating the supported `instance_id`, condition, and replication combinations, then rebuilding the final exports and figures.
+
+## What Is Not Included
+
+The anonymous repository intentionally excludes:
+
+- raw Codex run directories;
+- cloned source repositories and disposable worktrees;
+- virtual environments and package caches;
+- local Codex authentication state;
+- private raw logs used only to refresh process metrics.
+
+The derived tables, reports, figures, run plans, profiles, and provenance needed for the submitted analysis are included.

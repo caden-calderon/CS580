@@ -25,7 +25,7 @@ Start here:
 3. `final_rq_analysis/claim_ledger.md` for claim boundaries and safer wording.
 4. `final_rq_analysis/appendices/` for methods, audit details, and artifact locations.
 
-The old split handoff docs and run-era notes were moved to `archive/`.
+The old split handoff docs and run-era notes were moved to `archive/`. Historical planning drafts inside `docs/` were moved to `docs/archive/`.
 
 ## Repository Map
 
@@ -89,3 +89,9 @@ cp .env.example .env
 ```
 
 The pipeline code expects a GitHub token for fresh scraping. Final-analysis rebuilds do not need new scraping or LLM calls.
+
+## Live Agent Pipeline
+
+The actual custom-repo agent pipeline is exposed through the `llm-judge` CLI. See `../REPLICATION.md` for the full command sequence from PR scraping through `execute-runs`, `parse-runs`, and `analyze-runs`.
+
+Unsupported repositories may require a new or updated `repo_profiles/` entry before historical setup, degradation, and scoring are reliable.

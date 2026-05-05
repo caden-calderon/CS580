@@ -54,7 +54,7 @@ The key design principle throughout: we never compare repo A to repo B. We compa
 - Touch a reasonable scope (not a one-line typo fix, not a massive refactor)
 - Touch parts of the codebase that our mutations will affect (code with type hints, meaningful names, etc.)
 
-**Why historical issues:** This is what makes the whole pipeline scalable. We don't need to understand each repo deeply or design custom tasks. The repo's own history gives us real tasks with built-in ground truth. We revert the patch, the tests fail. The agent solves it, the tests pass. Clean binary signal.
+**Why historical issues:** This is what makes the whole pipeline scalable. We do not need to invent custom tasks for every repository, and the repo's own history gives us real tasks with built-in ground truth. In practice, we still need repository-specific execution knowledge for historical dependency setup, test commands, packaging quirks, and degradation safety. The intended flow is: revert the patch, the target tests fail; the agent solves it; the hidden target and regression tests pass.
 
 This is essentially the same approach SWE-bench uses, adapted for our controlled degradation design.
 
@@ -185,8 +185,8 @@ We will mention handoff as a natural extension in our Future Work section.
 
 ## Summary: What Makes This Pipeline Work
 
-1. **We never need to deeply understand each repo.** Historical issues give us tasks. Test suites give us ground truth. Logs give us metrics.
+1. **Historical issues reduce task-design burden, but do not eliminate repo-specific setup.** Historical tasks give us targets, test suites give us ground truth, and logs give us metrics. Repository profiles still capture build/test quirks that a generic Python pipeline cannot infer perfectly.
 2. **We never compare across repos.** Every comparison is the same repo, same task, clean vs degraded. Natural repo differences cancel out.
 3. **Everything is extractable from logs.** No manual grading, no custom evaluation, no bespoke questions per repo.
 4. **Single mutations keep the causal story clean.** One property changes, everything else stays the same, performance change is attributable.
-5. **The hard part is building the tooling, not scaling it.** Once mutation scripts, log parsers, and the run pipeline exist, adding more repos and issues is mostly automated.
+5. **The hard part is building the tooling and the admission/profile layer.** Once mutation scripts, log parsers, and the run pipeline exist, supported repos can be rerun in a mostly mechanical way. New repos still need eligibility checks and sometimes narrow profile work before the results are trustworthy.

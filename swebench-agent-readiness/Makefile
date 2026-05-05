@@ -1,9 +1,14 @@
-.PHONY: help check rebuild
+INSTANCE ?=
+CONDITION ?= naming
+REP ?= 0
+
+.PHONY: help check rebuild run-cell require-instance
 
 help:
 	@echo "Targets:"
 	@echo "  make check    Validate exports, lint, and tests"
 	@echo "  make rebuild  Rebuild final-analysis tables, manifests, figures, and validation"
+	@echo "  make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0"
 
 check:
 	PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
@@ -17,3 +22,9 @@ rebuild:
 	PYTHONPATH=. uv run python final_analysis/scripts/build_figures.py
 	PYTHONPATH=. uv run python final_analysis/scripts/organize_outputs.py
 	PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
+
+require-instance:
+	@test -n "$(INSTANCE)" || (echo "Set INSTANCE, for example: make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0" && exit 1)
+
+run-cell: require-instance
+	PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py --instance-id "$(INSTANCE)" --condition "$(CONDITION)" --replication-index "$(REP)"

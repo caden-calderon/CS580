@@ -22,6 +22,7 @@ Start here:
 2. `final_analysis/threats_to_validity.md` for limitations.
 3. `final_analysis/claim_ledger.md` for claim boundaries and safer wording.
 4. `final_analysis/appendices/` for methods, audit details, and row-level backup.
+5. `../REPLICATION.md` for live Codex rerun commands.
 
 `START_HERE.md` was removed because the root README now serves that role.
 
@@ -85,6 +86,18 @@ PYTHONPATH=. uv run python final_analysis/scripts/build_figures.py
 PYTHONPATH=. uv run python final_analysis/scripts/organize_outputs.py
 PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
 ```
+
+## Live Agent Cell
+
+The public live-rerun wrapper runs one supported SWE-bench task, one degradation, and one replication through materialization, Codex execution, oracle replay, and comparison artifact writing:
+
+```bash
+make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0
+```
+
+Use `PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py --help` for the lower-level options, including `--skip-agent` for a dry materialization/configuration check.
+
+The SWE-bench backend is intentionally profile-backed. Unsupported tasks may need new eligibility/profile JSON and environment triage before they can be compared fairly.
 
 ## Notes For GitHub
 
