@@ -1,0 +1,6 @@
+condition,hidden_bug_fix_only_failure,regression_only_failure,hidden_bug_fix_and_regression_failure,uncategorized_scoring_failure
+clean,7,2,0,0
+naming,7,5,4,0
+type_hints,7,2,0,0
+comments_docstrings,9,0,0,0
+remove_tests,5,1,0,0

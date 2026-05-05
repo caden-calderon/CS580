@@ -1,0 +1,6 @@
+condition,success,fail
+clean,21,9
+naming,14,16
+type_hints,21,9
+comments_docstrings,21,9
+remove_tests,24,6

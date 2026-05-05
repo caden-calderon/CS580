@@ -1,6 +1,6 @@
 # Agent Readiness Study
 
-This repository contains the final handoff package for the agent-readiness degradation study.
+This anonymous repository contains the final handoff package for the agent-readiness degradation study.
 
 Start with the whole-study synthesis:
 
@@ -14,6 +14,7 @@ Backend-specific details live here:
 - `LLM-J/final_rq_analysis/REPORT.md`: custom-repo final report.
 - `swebench-agent-readiness/`: SWE-bench backend using SWE-bench Verified tasks.
 - `swebench-agent-readiness/final_analysis/REPORT.md`: SWE-bench final report.
+- `factory_ai_readiness_reports/`: repository-level readiness reports used as part of the custom-repo evidence package.
 
 ## Short Result
 
@@ -29,14 +30,42 @@ The safest conclusion is narrow: these results support outcome-calibrated readin
 
 Raw run directories, cloned repositories, local Codex state, virtual environments, and worktrees are intentionally not part of the GitHub read path.
 
-## Rebuild
+## Quick Commands
 
 From this repository root:
 
 ```bash
-python combined_analysis/scripts/build_combined_analysis.py
+make setup
+make all-check
+make all-rebuild
 ```
 
-For backend-specific rebuilds, use the commands in `LLM-J/README.md` and `swebench-agent-readiness/README.md`.
+Common focused commands:
 
-Root-level notebooks and query exports are legacy provenance artifacts. They are not the recommended way to understand or reproduce the final study.
+```bash
+make llmj-check
+make llmj-rebuild
+make swebench-check
+make swebench-rebuild
+make combined-rebuild
+```
+
+The `Makefile` is only a thin wrapper around the backend scripts. It does not launch new agent runs, collect new SWE-bench cells, clone raw worktrees, or contact LLM APIs.
+
+## Manual Commands
+
+If `make` is unavailable, use the backend READMEs:
+
+- `LLM-J/README.md`
+- `swebench-agent-readiness/README.md`
+
+The combined analysis can be rebuilt with:
+
+```bash
+cd swebench-agent-readiness
+uv run python ../combined_analysis/scripts/build_combined_analysis.py
+```
+
+## Anonymous Submission Notes
+
+This working copy is intended to be published from a fresh repository with anonymous commit metadata and no identifying remote URL. For Zenodo, use anonymous creator metadata (`anonymous`, `anonymous@anonymous.com`) and submit the fresh repository snapshot rather than a clone that preserves identifying commit history.

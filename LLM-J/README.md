@@ -49,23 +49,42 @@ Local raw run artifacts are intentionally not part of the GitHub read path. `run
 - 150/150 token coverage.
 - Manual audit manifest: 26 high-interpretation runs.
 
-## Reproduce The Final Analysis
+## Quick Commands
 
-From the repository root:
+From this directory:
 
 ```bash
-python final_rq_analysis/scripts/enrich_rq2_metrics.py
-python final_rq_analysis/scripts/build_analysis_tables.py
-python final_rq_analysis/scripts/build_figures.py
-python -m py_compile final_rq_analysis/scripts/*.py
+make check
+make rebuild
 ```
 
-These commands only rebuild analysis outputs. They do not onboard repos, collect new Stage 5 runs, or copy raw worktrees into the final analysis bundle.
+From the repository root, the same tasks are available as:
+
+```bash
+make llmj-check
+make llmj-rebuild
+```
+
+These commands only validate and rebuild analysis outputs. They do not onboard repos, collect new Stage 5 runs, or copy raw worktrees into the final analysis bundle.
+
+`make check` runs the unit tests and compiles the final-analysis scripts. The older custom-repo lane still has historical long-line formatting that is not part of the reproducibility contract, so lint is kept out of the default submission check.
+
+## Manual Rebuild
+
+If `make` is unavailable:
+
+```bash
+uv run python final_rq_analysis/scripts/build_analysis_tables.py
+uv run python final_rq_analysis/scripts/build_figures.py
+uv run python -m py_compile final_rq_analysis/scripts/*.py
+```
+
+The default `make rebuild` skips `enrich_rq2_metrics.py` because that script refreshes process metrics from raw Codex logs, which are intentionally excluded from the anonymous submission. Use the enrich step only when running against the private raw artifact store.
 
 ## Developer Setup
 
 ```bash
-pip install -e ".[dev]"
+uv sync --extra dev
 cp .env.example .env
 ```
 

@@ -49,29 +49,42 @@ Start here:
 
 Corrected token totals use `input_tokens + output_tokens`. Cached input tokens are diagnostic and are not added.
 
-## Reproduce The Final Analysis
+## Quick Commands
 
-From the repository root:
+From this directory:
+
+```bash
+make check
+make rebuild
+```
+
+From the repository root, the same tasks are available as:
+
+```bash
+make swebench-check
+make swebench-rebuild
+```
+
+These commands only validate and rebuild analysis outputs. They do not launch new SWE-bench/Codex experiment runs.
+
+`make rebuild` skips `build_manual_audit.py` because that script verifies raw agent logs under `runs/`, which are intentionally excluded from the anonymous repository. Use it only when running against the private raw artifact store.
+
+## Manual Rebuild
+
+If `make` is unavailable:
 
 ```bash
 PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
 PYTHONPATH=. uv run --extra dev ruff check src tests final_analysis/scripts
 PYTHONPATH=. uv run --extra dev pytest
-```
 
-To rebuild the generated final-analysis artifacts after changing the scripts:
-
-```bash
 PYTHONPATH=. uv run python final_analysis/scripts/build_analysis_tables.py
 PYTHONPATH=. uv run python final_analysis/scripts/build_case_study_manifests.py
-PYTHONPATH=. uv run python final_analysis/scripts/build_manual_audit.py
 PYTHONPATH=. uv run python final_analysis/scripts/enrich_rq2_metrics.py
 PYTHONPATH=. uv run python final_analysis/scripts/build_figures.py
 PYTHONPATH=. uv run python final_analysis/scripts/organize_outputs.py
 PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
 ```
-
-These commands only rebuild analysis outputs. They do not launch new SWE-bench/Codex experiment runs.
 
 ## Notes For GitHub
 

@@ -1,0 +1,6 @@
+condition,fail_to_pass_failed
+clean,48
+naming,60
+type_hints,55
+comments_docstrings,55
+remove_tests,51

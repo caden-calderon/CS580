@@ -1,0 +1,5 @@
+condition,clean_success_degraded_fail,clean_fail_degraded_success
+naming,8,1
+type_hints,2,2
+comments_docstrings,3,3
+remove_tests,1,4
