@@ -1,0 +1,332 @@
+[
+  {
+    "candidate_id": "copier_pr_2427",
+    "repo": "copier-org/copier",
+    "pr_number": 2427,
+    "run_number": 1,
+    "model": "claude-sonnet-4-6",
+    "provider": "claude-code",
+    "total_score": 21,
+    "recommendation": "ACCEPT",
+    "summary": "Strong candidate. Single-purpose, well-scoped bug fix with excellent test coverage that directly validates the broken operation (`run_update` on symlinked-outside paths). The core logic requires real reasoning about symlink and path resolution semantics, putting it in the ideal complexity sweet spot. The main drawback is the terse PR description requiring external context, but the inline comment and test structure compensate well. High experimental value.",
+    "scores": {
+      "scope": {
+        "score": 5,
+        "reasoning": "Single focused bug fix touching exactly two files: one source file (`copier/_main.py`) with a ~15-line change to `_render_template`, and one test file (`tests/test_symlinks.py`) adding two new test functions. Both changes are tightly coupled to the same issue \u2014 no unrelated cleanup or bundled changes."
+      },
+      "test_coverage": {
+        "score": 5,
+        "reasoning": "Two new test functions added \u2014 `test_symlinked_to_outside_destination_absolute` and `test_symlinked_to_outside_destination_relative` \u2014 each exercising both `run_copy` and `run_update` with symlinks pointing outside the destination directory. The `run_update` call is exactly the operation that was broken, and the assertions directly verify symlink integrity after the update. These tests serve as clear pass/fail signal for the fix."
+      },
+      "mutation_relevance": {
+        "score": 4,
+        "reasoning": "Touches core application logic in `_render_template` within `_main.py`. The fix uses descriptive variable names (`dst_root`, `dst_abspath`, `dst_realpath`), employs `Path` type annotations throughout, and includes a meaningful multi-line comment explaining *why* symlinks should not be resolved through themselves when `preserve_symlinks` is True. The test file uses well-named test functions and clear setup/assertion patterns. Rich signals available for degradation experiments."
+      },
+      "clarity": {
+        "score": 3,
+        "reasoning": "The PR description is minimal \u2014 just a link to issue #2426 with no inline explanation. The PR title ('Re-enable updating of symlinks to outside subproject') gives a reasonable hint, and the inline comment in the diff explains the reasoning well. However, to construct a complete agent task prompt you'd need to read the linked issue or infer from the diff. Not quite self-contained as a standalone description."
+      },
+      "complexity": {
+        "score": 4,
+        "reasoning": "The fix requires understanding path resolution semantics, the difference between `Path.cwd()` and `self.dst_path.resolve()`, and the subtle edge case where resolving a symlink itself (versus its parent) changes containment checks. Non-trivial reasoning is needed to see why `parent.resolve() / name` is correct vs. `full_path.resolve()`. The test scaffolding involves setting up git repos, multiple temp directories, and symlink hierarchies. This sits solidly in the 'solid engineering task requiring navigation and reasoning' range \u2014 not a one-liner, not overwhelming."
+      }
+    }
+  },
+  {
+    "candidate_id": "copier_pr_2432",
+    "repo": "copier-org/copier",
+    "pr_number": 2432,
+    "run_number": 1,
+    "model": "claude-sonnet-4-6",
+    "provider": "claude-code",
+    "total_score": 21,
+    "recommendation": "ACCEPT",
+    "summary": "A well-scoped, clearly described bug fix with a direct pass/fail test. The PR is ideal in terms of scope, clarity, and test quality. The main limitation for the experiment is that the actual source code change is very small (one git call expanded), which limits how much naming/type-hint degradation could affect an agent's ability to find and apply the fix. However, the test scaffolding and surrounding context in the test file provide decent mutation surface, making this a reasonable but not exceptional candidate.",
+    "scores": {
+      "scope": {
+        "score": 5,
+        "reasoning": "Single, tightly scoped fix: adds `-c core.hooksPath=/dev/null` to a single `git checkout` call in `_apply_update` to suppress git hooks during conflict resolution. One logical change, one source file touched."
+      },
+      "test_coverage": {
+        "score": 5,
+        "reasoning": "The test `test_post_checkout_hook_ignored` directly validates the fix: it creates a post-checkout hook that exits with code 1, introduces a conflict, runs `run_update`, and asserts no error is raised. This is a clear pass/fail signal \u2014 without the fix the hook would fire and cause a ProcessExecutionError."
+      },
+      "mutation_relevance": {
+        "score": 3,
+        "reasoning": "The source change is minimal (a single git call expanded with an extra flag). The test file is where the bulk of the new code lives and it has reasonable naming and docstring. However, the core application logic touched is very thin \u2014 no type annotations in the diff, no complex logic, mostly a git invocation tweak. Mutation of naming or type hints in this specific change would have limited experimental signal."
+      },
+      "clarity": {
+        "score": 5,
+        "reasoning": "The description includes a concrete error message reproduction, explains the triggering conditions (post-checkout hooks + conflicts + updated .pre-commit-hooks.yaml), and the fix is self-evident from the description. An AI agent could understand and implement this from the issue alone."
+      },
+      "complexity": {
+        "score": 3,
+        "reasoning": "Moderate complexity: requires understanding copier's update/conflict resolution flow, knowing the git `-c core.hooksPath` mechanism to suppress hooks, and writing a multi-step integration test that sets up template versions and simulates a conflict. Not trivial, but the solution is a well-known git pattern and the fix is only ~8 lines. Solidly in the 3-4 sweet spot."
+      }
+    }
+  },
+  {
+    "candidate_id": "copier_pr_2456",
+    "repo": "copier-org/copier",
+    "pr_number": 2456,
+    "run_number": 1,
+    "model": "claude-sonnet-4-6",
+    "provider": "claude-code",
+    "total_score": 19,
+    "recommendation": "ACCEPT",
+    "summary": "This is a well-scoped security fix with excellent test coverage and moderate complexity sitting in the sweet spot for our experiment. The main weakness is the nearly empty PR description, which would make it difficult to hand to an AI agent as a task prompt without supplementing it with information derived from the diff or linked issues. The test signal is strong and the code has good mutation surface. If we can reconstruct a task description from the title and code context, this is a solid candidate; as-is, the clarity score is a meaningful limitation.",
+    "scores": {
+      "scope": {
+        "score": 5,
+        "reasoning": "The PR is extremely tightly scoped: one source file change (14 lines added in `_main.py`) and one test file change. The change addresses a single, coherent security concern \u2014 preventing symlink-based path traversal outside the template root. No unrelated cleanup or refactoring is included."
+      },
+      "test_coverage": {
+        "score": 5,
+        "reasoning": "Two new test functions are added: one for relative symlinks and one for absolute symlinks pointing outside the template root. Both tests set up the exact scenario the fix addresses, assert `ForbiddenPathError` is raised with the correct message, and verify the destination file does not exist after the error. These tests directly validate the fix and could serve as unambiguous pass/fail signals."
+      },
+      "mutation_relevance": {
+        "score": 4,
+        "reasoning": "The source change includes meaningful inline comments explaining the 'why' of the check, uses descriptive variable names (`src_abspath`, `template_copy_root`, `local_abspath`), and is embedded in a type-annotated Python codebase. The test code uses descriptive function names, clear variable names, and a notable HACK comment explaining subtle internal behavior. There is good mutation surface across naming, the conditional logic, and the comment explaining the forbidden case."
+      },
+      "clarity": {
+        "score": 2,
+        "reasoning": "The PR description is essentially empty \u2014 just 'WDYT @cbrown1234?' directed at a reviewer with no context. The title 'fix: disallow symlink-based includes outside template root' gives a directional hint, but there is no explanation of the vulnerability, no reproduction steps, no expected vs. actual behavior, and no linked issue. An AI agent would need to infer the full task from the title and the diff alone, which substantially increases ambiguity."
+      },
+      "complexity": {
+        "score": 3,
+        "reasoning": "The fix is 14 lines but requires non-trivial codebase knowledge: understanding the distinction between `template_copy_root` and `template.local_abspath`, how `follow_symlinks` interacts with `preserve_symlinks`, where `ForbiddenPathError` is defined and how it's used elsewhere, and the overall flow of `_render_template`. Not a one-liner, but also not architecturally complex \u2014 a solid moderate-complexity task that requires navigating the codebase and understanding semantics without being overwhelming."
+      }
+    }
+  },
+  {
+    "candidate_id": "copier_pr_2538",
+    "repo": "copier-org/copier",
+    "pr_number": 2538,
+    "run_number": 1,
+    "model": "claude-sonnet-4-6",
+    "provider": "claude-code",
+    "total_score": 18,
+    "recommendation": "ACCEPT",
+    "summary": "This PR is clean, well-tested, and clearly described, but it is too simple to be a useful experimental candidate. The entire source fix is a single regex change on one line, leaving almost no code surface to degrade meaningfully. An AI agent would either get it right or wrong regardless of codebase quality conditions, making it a poor discriminator for the experiment. The mutation relevance is also very low since there's minimal application logic, type usage, or documentation in the changed code path.",
+    "scores": {
+      "scope": {
+        "score": 5,
+        "reasoning": "Single, tightly scoped fix: one regex change in one function (`get_git_version`) in one source file (`copier/_vcs.py`). The test file addition is directly related. No unrelated cleanup or bundled changes."
+      },
+      "test_coverage": {
+        "score": 5,
+        "reasoning": "The PR adds a parametrized test with two cases: the standard `2.53.0` format and the vendor-suffixed `2.53.GIT` format. It uses `mock.patch` to isolate `get_git_version()` from the real git binary, and asserts the exact expected `Version` object. This directly validates the fix and would serve as a clean pass/fail signal."
+      },
+      "mutation_relevance": {
+        "score": 2,
+        "reasoning": "The actual source change is a single regex string literal on one line. The function has a return type annotation (`-> Version`) and a one-line docstring, but there are essentially no meaningful variable names, comments, or logic branches to degrade. The test file has type annotations (`git_version_output: str, expected_version: Version`) and descriptive naming, but the tiny surface area of changed code means there's very little to mutate in a way that would produce rich experimental signals."
+      },
+      "clarity": {
+        "score": 4,
+        "reasoning": "The description clearly states the bug (Git reports `2.53.GIT`, causing `get_git_version()` to fail), the fix (regex updated to handle optional patch component), and references an issue (#2537). The expected behavior is clear. It lacks explicit reproduction steps, but the description is sufficient for an agent to understand the task without deep code reading."
+      },
+      "complexity": {
+        "score": 2,
+        "reasoning": "The fix is a single-character regex change (`\\d+\\.\\d+\\.\\d+` \u2192 `\\d+\\.\\d+(?:\\.\\d+)?`). An agent needs to understand what Git version strings look like and how `packaging.version.Version` handles partial versions, but the solution path is essentially a one-liner. This is at the lower boundary of 'simple but real fix' \u2014 barely above a trivial change."
+      }
+    }
+  },
+  {
+    "candidate_id": "copier_pr_2545",
+    "repo": "copier-org/copier",
+    "pr_number": 2545,
+    "run_number": 1,
+    "model": "claude-sonnet-4-6",
+    "provider": "claude-code",
+    "total_score": 19,
+    "recommendation": "ACCEPT",
+    "summary": "A clean, well-described bug fix with an excellent snapshot test that serves as a direct pass/fail signal. However, the complexity is too low (simple parent class swap) to be a strong experimental candidate \u2014 the fix is nearly mechanical once the problem is understood, limiting the signal we could measure between clean and degraded conditions. The bulk of the diff is lock file noise. Good test hygiene and clarity, but marginal experimental value due to low implementation complexity.",
+    "scores": {
+      "scope": {
+        "score": 4,
+        "reasoning": "The change is tightly focused: one-line inheritance fix in `_cli.py`, adding the two correct flags that were missing from `CopierCheckUpdateSubApp`, and a snapshot test. The `uv.lock` and `pyproject.toml` changes are necessary noise from adding `inline-snapshot` as a dev dependency, not unrelated work. Minor deduction for the lock file bulk."
+      },
+      "test_coverage": {
+        "score": 5,
+        "reasoning": "`test_check_update_help` directly validates the fix by capturing the exact help output and comparing it via inline-snapshot. Before the fix, `check-update --help` would show unsupported flags inherited from `_Subcommand`; after the fix, only the correct flags appear. The snapshot serves as an unambiguous pass/fail signal for the exact behavior being corrected."
+      },
+      "mutation_relevance": {
+        "score": 4,
+        "reasoning": "The touched code in `copier/_cli.py` is core application logic \u2014 a CLI framework class with descriptive flag definitions, docstrings, and type annotations (the `# type: ignore[misc]` comment indicates a typed codebase). Flag help strings and class docstrings are meaningful candidates for comment/naming degradation. The inline-snapshot test is highly readable and would expose behavioral regressions. Slight deduction because the fix itself is one-liners rather than a dense logic block."
+      },
+      "clarity": {
+        "score": 4,
+        "reasoning": "The description clearly states the root cause (wrong parent class accidentally subclassed in #2463), the fix (change parent, add the actually-supported flags), and the guard added (snapshot test). References to the original PR and issue #2544 provide context. Reproduction is straightforward (`copier check-update --help`). Loses one point because reproduction steps aren't explicitly stated, but the intent is entirely clear."
+      },
+      "complexity": {
+        "score": 2,
+        "reasoning": "The fix is a single inheritance change (`_Subcommand` \u2192 `cli.Application`) plus copying two flag definitions to the correct class. Once the bug is identified, the solution is obvious. While it requires familiarity with the plumbum CLI framework and the class hierarchy, the actual implementation is minimal (~10 meaningful lines). This is below the sweet spot (3-4) for experimental usefulness \u2014 it's too simple to meaningfully differentiate agent performance under degraded codebase conditions."
+      }
+    }
+  },
+  {
+    "candidate_id": "copier_pr_2547",
+    "repo": "copier-org/copier",
+    "pr_number": 2547,
+    "run_number": 1,
+    "model": "claude-sonnet-4-6",
+    "provider": "claude-code",
+    "total_score": 21,
+    "recommendation": "ACCEPT",
+    "summary": "A well-scoped, clearly described bug fix with excellent test coverage that directly validates the regression. The code is real application logic with type hints, docstrings, and descriptive naming\u2014all four degradable properties are present and meaningful. Moderate complexity (requires understanding git VCS flow and ref-resolution ordering) puts it in the ideal difficulty range for the experiment. Strong candidate overall.",
+    "scores": {
+      "scope": {
+        "score": 5,
+        "reasoning": "Single, tightly scoped bug fix: `DirtyLocalWarning` incorrectly raised for tagged releases. The changes touch exactly two source files (`_template.py`, `_vcs.py`) and two test files. The refactoring of `checkout_latest_tag` \u2192 `get_latest_tag` is directly motivated by the fix (moving tag resolution before clone). No unrelated cleanup bundled in."
+      },
+      "test_coverage": {
+        "score": 5,
+        "reasoning": "Two targeted new tests are added: `test_copy_with_tag` verifies that when a tag exists and `vcs_ref=None`, untracked files are NOT included and no warning fires (directly validates the fix); `test_copy_with_tag_and_ref_head` verifies that `vcs_ref='HEAD'` still includes dirty files and emits `DirtyLocalWarning` (validates preserved behavior). Both are clear pass/fail signals for exactly the bug being fixed. The existing `test_invalid_version` is also updated to match the renamed function."
+      },
+      "mutation_relevance": {
+        "score": 4,
+        "reasoning": "Core application code with meaningful type hints (`url: str`, `use_prereleases: OptBool`, `local_repo: StrOrPath`, return types), descriptive naming (`all_tags`, `sorted_tags`, `url_abspath`, `is_dirty`), and docstrings with parameter/return documentation. Test names clearly communicate intent (`test_copy_with_tag_and_ref_head`). Degrading type hints would obscure the `OptBool` parameter, degrading names would obscure the `ref`/`url` distinction, degrading docstrings would hide the return contract. Not the absolute richest business logic, but solid application code with all four degradable properties present."
+      },
+      "clarity": {
+        "score": 4,
+        "reasoning": "Description clearly states the bug (warning fires for tagged release), root cause (dirty check ran before revision was resolved), and the fix (warn only when HEAD is used). Links to the discussion providing reproduction context. An AI agent can understand the task from the description alone without deep code reading. Slightly short of a 5 because it lacks explicit reproduction steps or a minimal example, but the causal chain is well explained."
+      },
+      "complexity": {
+        "score": 3,
+        "reasoning": "Moderate complexity: the agent needs to understand the clone\u2192checkout_latest_tag flow, why resolving the tag before cloning fixes the bug, the switch from local `git tag` to `git ls-remote --tags` (and why that's necessary), and how the dirty-check condition must change from `ref in {None, 'HEAD'}` to `ref == 'HEAD'`. Requires navigating 2-3 files and understanding control flow. Not trivial (can't be done mechanically), but also not complex enough to take a human hours\u2014sits squarely in the 3-4 sweet spot for our experiment. I score 3 because the refactoring is elegant and the conceptual leap, once understood, is not large."
+      }
+    }
+  },
+  {
+    "candidate_id": "copier_pr_2548",
+    "repo": "copier-org/copier",
+    "pr_number": 2548,
+    "run_number": 1,
+    "model": "claude-sonnet-4-6",
+    "provider": "claude-code",
+    "total_score": 20,
+    "recommendation": "ACCEPT",
+    "summary": "A clean, well-scoped feature PR that threads a new CLI flag through multiple architectural layers with strong tests that directly validate the before/after behavior. The main weakness is a sparse PR description that requires reading the linked issue for full context. Complexity sits in the desirable 3-4 range: requires navigating copier's CLI-to-Worker pipeline but is bounded and comprehensible. Good experimental candidate overall.",
+    "scores": {
+      "scope": {
+        "score": 5,
+        "reasoning": "Extremely tight scope: adds a single `--answers-file` flag to the `check-update` subcommand. Changes touch exactly 2 source files (`_cli.py`, `_main.py`) and 2 test files. Nothing unrelated is included."
+      },
+      "test_coverage": {
+        "score": 5,
+        "reasoning": "The new test `test_with_custom_answers_file_path_opt` directly validates the core behavior: it copies a project with a custom answers file, shows that `check-update` *without* `--answers-file` returns exit code 1 (can't locate answers), then shows it returns exit code 0 with correct output *with* the flag. This is a clear pass/fail signal that directly exercises the new code path. The help text test also confirms the flag is wired into the CLI surface."
+      },
+      "mutation_relevance": {
+        "score": 4,
+        "reasoning": "The source changes include explicit type annotations (`Path | str | None = None`, `tuple[bool, str, str]`), descriptive parameter names (`answers_file`, `dst_path`, `use_prereleases`), and a docstring reference in `get_update_data`. The conditional `RelativePath` conversion logic is meaningful application code. Not the richest code in the codebase for mutation signals, but solid \u2014 type hint removal or name obfuscation would meaningfully degrade agent signal."
+      },
+      "clarity": {
+        "score": 3,
+        "reasoning": "The PR description is sparse: 'I've added the `-a, --answers-file` flag to the `check-update` command. Closes #2544.' It references an issue but doesn't reproduce the problem statement or explain why the flag is needed. The title is clear and the diff is self-evident, but an AI agent without access to #2544 would need to infer intent from the code and tests rather than a written specification."
+      },
+      "complexity": {
+        "score": 3,
+        "reasoning": "The change requires understanding copier's multi-layer architecture: CLI attribute \u2192 `main()` method \u2192 `get_update_data()` \u2192 `Worker` context manager, plus knowing when to wrap in `RelativePath` vs pass as-is. It's more than trivial parameter threading, but once the pattern is understood (which is well-established in the existing codebase), the solution is moderate and bounded. Sits in the sweet spot \u2014 not a one-liner, but won't take hours."
+      }
+    }
+  },
+  {
+    "candidate_id": "copier_pr_2584",
+    "repo": "copier-org/copier",
+    "pr_number": 2584,
+    "run_number": 1,
+    "model": "claude-sonnet-4-6",
+    "provider": "claude-code",
+    "total_score": 22,
+    "recommendation": "ACCEPT",
+    "summary": "This is an excellent experimental candidate. It's a tightly scoped bug fix with a clear description, meaningful test coverage that directly validates the fix across multiple parametrized cases, and touches real application logic with type hints and descriptive naming. The complexity is in the sweet spot \u2014 requires contextual understanding of Jinja configuration but is not sprawling. High confidence this would produce clean pass/fail signal under codebase degradation.",
+    "scores": {
+      "scope": {
+        "score": 5,
+        "reasoning": "The PR addresses a single, precise bug: hardcoded Jinja delimiters in the default migration condition. Only one source file (copier/_template.py) and one test file (tests/test_migrations.py) are touched. No unrelated cleanup or refactoring is bundled in."
+      },
+      "test_coverage": {
+        "score": 5,
+        "reasoning": "The test additions directly validate the fix. The parametrized test `test_post_migration_by_default` runs with both default delimiters (`{}`) and alternative bracket delimiters (`BRACKET_ENVOPS`), across all four command formats (string, list, dict-string, dict-list). The assertions verify migrations don't run on initial copy but do run on update \u2014 exactly the behavior the bug broke. This could serve directly as a pass/fail signal."
+      },
+      "mutation_relevance": {
+        "score": 4,
+        "reasoning": "The changed source code in `_template.py` is core application logic with meaningful variable names (`v_start`, `v_end`, `default_condition`, `migration`, `extra_vars`). The test file uses type hints (`Mapping[str, Any]`, `str | Sequence[str] | Mapping[str, Any]`), descriptive test names, and docstrings. There are no complex type annotations in the source diff itself, but the surrounding context in `_template.py` likely has them. Degrading naming or type hints here would meaningfully impact an agent's ability to reconstruct the fix."
+      },
+      "clarity": {
+        "score": 5,
+        "reasoning": "The PR description clearly explains the bug (hardcoded `{{`/`}}` delimiters in default migration condition), the trigger condition (template using `_envops` with alternative delimiters), and the fix (resolve delimiters from `_envops` settings with fallback). A concrete example of the misconfiguration is provided. An AI agent could be handed this description directly as a task prompt."
+      },
+      "complexity": {
+        "score": 3,
+        "reasoning": "The fix itself is modest \u2014 three lines added to extract delimiter config and use it in two places. However, understanding the fix requires knowing: how `_envops` configures Jinja, how `migration_tasks` constructs `Task` objects, and the distinction between old/new migration config formats. This makes it a genuine reasoning task (not trivial) but far from overwhelming. Sits solidly in the sweet spot."
+      }
+    }
+  },
+  {
+    "candidate_id": "copier_pr_2587",
+    "repo": "copier-org/copier",
+    "pr_number": 2587,
+    "run_number": 1,
+    "model": "claude-sonnet-4-6",
+    "provider": "claude-code",
+    "total_score": 21,
+    "recommendation": "ACCEPT",
+    "summary": "A well-scoped, cleanly implemented feature PR with excellent test coverage across all behavioral paths. The focused change to `_main.py` adds Jinja2 strict undefined support in ~10 lines, and the four new tests directly validate each code path. Moderate complexity (requires Jinja2 and copier envops context but is not architecturally complex), making it a good candidate for the experiment. The tests serve as clear pass/fail signals, the code has descriptive naming and type annotations, and the task description is clear enough to hand to an agent.",
+    "scores": {
+      "scope": {
+        "score": 5,
+        "reasoning": "The PR is tightly focused on a single feature: adding support for configuring Jinja2's `undefined` behavior via `_envops` in copier.yaml. All changes (source logic in `_main.py`, docs in `configuring.md`, new test file) are directly related to this one feature. No unrelated cleanup or bundled changes."
+      },
+      "test_coverage": {
+        "score": 5,
+        "reasoning": "The new test file `tests/test_jinja2_undefined.py` contains four well-defined tests that directly validate all aspects of the feature: (1) default behavior still works, (2) invalid value raises `ConfigFileError`, (3) explicit `jinja2.Undefined` works like default, (4) `jinja2.StrictUndefined` raises `UndefinedError` for undefined variables. Each test maps precisely to a code path introduced by the PR and could serve as a clear pass/fail signal."
+      },
+      "mutation_relevance": {
+        "score": 4,
+        "reasoning": "The source code uses descriptive variable names (`undefined_class`, `envops`), Python type hints are present in the test signatures (`pytest.TempPathFactory`), and the walrus-operator pattern is idiomatic and readable. The test file has meaningful function names that describe behavior. The code touches core application logic (Jinja environment construction) rather than config or boilerplate. Slightly below 5 because the actual implementation patch is small (~10 lines) with limited docstrings/comments to degrade."
+      },
+      "clarity": {
+        "score": 4,
+        "reasoning": "The description clearly states the purpose (fail fast on undefined variables, avoid custom extension), references the closing issue (#1522), and the docs diff adds a concrete YAML example. An AI agent could reconstruct the task from the description and the closed issue reference. Loses one point because it lacks reproduction steps or detailed context about the existing `envops` architecture an agent would need to navigate without reading code."
+      },
+      "complexity": {
+        "score": 3,
+        "reasoning": "The implementation is ~10 lines of new logic: checking the `undefined` key in envops, converting string to class via `import_string`, and raising an error for unsupported values. It requires understanding Jinja2 environment construction, the `envops` passthrough pattern in copier, and why YAML values must be string-converted. Not trivial, but a focused engineer could implement it in under an hour. Sits at the lower end of the sweet spot \u2014 straightforward once context is understood."
+      }
+    }
+  },
+  {
+    "candidate_id": "copier_pr_2605",
+    "repo": "copier-org/copier",
+    "pr_number": 2605,
+    "run_number": 1,
+    "model": "claude-sonnet-4-6",
+    "provider": "claude-code",
+    "total_score": 23,
+    "recommendation": "ACCEPT",
+    "summary": "A strong experimental candidate. The PR fixes a single well-defined bug with rich type annotations, descriptive naming, meaningful docstrings, and comprehensive regression tests that serve as clear pass/fail signals. The complexity is in the sweet spot: requires real git internals knowledge and multi-path reasoning, but the detailed description makes it tractable for an AI agent. Degrading any of the target properties (type hints, naming, comments, tests) would meaningfully impact an agent's ability to correctly implement all three failure modes, especially the critical `--cacheinfo` vs `--chmod` ordering constraint.",
+    "scores": {
+      "scope": {
+        "score": 4,
+        "reasoning": "The PR addresses a single coherent bug \u2014 executable-bit propagation on `copier update` \u2014 across three interrelated failure modes. All changes in `_main.py`, `_template.py`, and the test file are directly tied to this one issue. There is no unrelated cleanup or bundled features. Slightly below 5 because three distinct failure modes require non-trivial new code (a new method `_sync_git_index_executable_bit`, a new cached property `git_index_modes`, and a parameter addition to `_render_allowed`), but they are all facets of the same bug."
+      },
+      "test_coverage": {
+        "score": 5,
+        "reasoning": "The PR adds four regression tests that directly validate every described failure mode: (1) mode-only executable bit addition parametrized over `core.fileMode`, (2) symmetric removal test, (3) a Windows-specific end-to-end test for the `Template.git_index_modes` code path, and (4) a merge-conflict ordering guard. Tests check both on-disk mode bits and git index state (`ls-files --stage`), and the conflict test uses `inline_snapshot` to lock in exact expected output. These tests serve as clear pass/fail signals for the fix."
+      },
+      "mutation_relevance": {
+        "score": 5,
+        "reasoning": "The changed source files are core application logic with rich type annotations (`expected_mode: int | None`, `Mapping[PurePosixPath, int]`, `int | None`), descriptive variable names (`desired_executable`, `current_executable`, `file_mode_setting`, `current_index_sha`), and detailed docstrings that explain *why* design decisions were made (e.g., the `--cacheinfo` vs `--chmod` rationale, the fallback chain). Tests are comprehensive and expose behavioral context. Degrading naming, type hints, comments, or test surface here would meaningfully change signal."
+      },
+      "clarity": {
+        "score": 5,
+        "reasoning": "The PR description is exemplary: it names each failure mode with a numbered list, explains the root cause of each, documents every code change with its rationale, provides a table of new tests and what each covers, and includes a full test plan with platform verification results. An AI agent could use this description as a near-complete specification. Issue #2604 is referenced for additional context."
+      },
+      "complexity": {
+        "score": 4,
+        "reasoning": "This is a solid engineering task: it requires understanding git index internals (`--cacheinfo` vs `--chmod`, conflict stages, `core.fileMode`), platform-specific filesystem behavior, and a critical ordering constraint (`_sync_git_index_executable_bit` must run before conflict registration in `_apply_update`). The `_sync_git_index_executable_bit` method alone is ~90 lines. However, the PR description effectively maps out the solution \u2014 an agent that reads it carefully has the information needed to implement the fix. Not so large as to be unreasonably complex. Sits comfortably in the desired 3-4 range."
+      }
+    }
+  }
+]
