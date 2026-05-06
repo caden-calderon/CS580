@@ -11,7 +11,7 @@ Tables are grouped by purpose. Each table has its own subfolder containing the a
 - `sensitivity_and_validation/`: leave-one-repo-out checks and deterministic export validation.
 - `figure_data/`: CSV data used to draw the figures.
 
-Plain-language terms:
+Terms:
 
 - `clean`: Codex ran on the original task workspace.
 - `degraded`: Codex ran on the same task after one codebase property was degraded.

@@ -21,24 +21,27 @@ Thumbs.db
 *.zip
 
 # Raw local experiment artifacts: never push these.
-LLM-J/clones/
-LLM-J/runs/
-LLM-J/comparison_slices/
-LLM-J/container_probe_bundles/
-LLM-J/probe_results/
-LLM-J/audit_results/
-LLM-J/deep_results/
-LLM-J/packets/
-LLM-J/.codex/
-LLM-J/.codex-stage5-home/
-LLM-J/deep_results_rerun*/
+custom-repo-agent-readiness/clones/
+custom-repo-agent-readiness/runs/
+custom-repo-agent-readiness/comparison_slices/
+custom-repo-agent-readiness/container_probe_bundles/
+custom-repo-agent-readiness/probe_results/
+custom-repo-agent-readiness/audit_results/
+custom-repo-agent-readiness/deep_results/
+custom-repo-agent-readiness/packets/
+custom-repo-agent-readiness/run_plans/
+custom-repo-agent-readiness/task_packets/
+custom-repo-agent-readiness/.codex/
+custom-repo-agent-readiness/.codex-stage5-home/
+custom-repo-agent-readiness/deep_results_rerun*/
 swebench-agent-readiness/runs/
 swebench_pivot/
 
 # Historical scratch docs/distributions kept local unless explicitly requested.
-LLM-J/dev/
-LLM-J/deep_research/
-LLM-J/archive/
+custom-repo-agent-readiness/dev/
+custom-repo-agent-readiness/deep_research/
+custom-repo-agent-readiness/archive/
+custom-repo-agent-readiness/docs/archive/
 swebench-agent-readiness/archive/historical_docs/
 swebench-agent-readiness/archive/old_distributions/
 swebench-agent-readiness/archive/provenance/dev/active/repo-cleanup-2026-04-29/

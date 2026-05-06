@@ -1,6 +1,6 @@
 # Combined Agent Readiness Analysis
 
-This folder is the small cross-backend handoff package. It combines the custom-repo backend in `LLM-J/` with the SWE-bench backend in `swebench-agent-readiness/`.
+This folder is the cross-backend synthesis. It combines the custom-repo backend in `custom-repo-agent-readiness/` with the SWE-bench backend in `swebench-agent-readiness/`.
 
 ## Short Answer
 
@@ -65,7 +65,9 @@ Simple read:
 - Files-opened deltas are small in the pooled view, so they should be read as weak search-breadth evidence rather than a headline result.
 - Backend-specific process metrics still matter: custom repos include runtime and validation-command deltas; SWE-bench includes changed-file deltas. See `tables/process_metric_summary_by_backend_condition.csv`.
 
-## RQ3: Readiness Tool Takeaway
+## RQ3: Scoring Tool Versus Static Heuristics
+
+The original RQ3 asked whether an agent-in-the-loop scoring tool could predict codebase agent-readiness more accurately than static heuristic approaches.
 
 Do not build or claim a broad readiness score from these results alone.
 
@@ -73,7 +75,7 @@ The safer conclusion is:
 
 > Across two backends, naming/semantic clarity is the best-supported readiness signal. Broader checklist-style readiness claims need empirical calibration against actual agent outcomes.
 
-That is compatible with static readiness tooling, but it argues the tooling should be calibrated, outcome-backed, and honest about which dimensions are proven versus only plausible.
+That is compatible with static readiness tooling, but it argues the tooling should be calibrated, outcome-backed, and honest about which dimensions are proven versus only plausible. In this dataset, a broad tool-vs-heuristic accuracy comparison would overstate the evidence because only naming had a strong repeated outcome signal.
 
 ## Presentation Figures
 
@@ -90,8 +92,8 @@ That is compatible with static readiness tooling, but it argues the tooling shou
 
 The combined tables keep only the shared, paper-level metrics. For backend-specific detail:
 
-- Custom repos: `../LLM-J/final_rq_analysis/tables/process/rq2_process_metric_summary/rq2_process_metric_summary.csv`
-- Custom repos token/runtime: `../LLM-J/final_rq_analysis/tables/tokens_runtime/token_runtime_summary/token_runtime_summary.csv`
+- Custom repos: `../custom-repo-agent-readiness/final_analysis/tables/process/rq2_process_metric_summary/rq2_process_metric_summary.csv`
+- Custom repos token/runtime: `../custom-repo-agent-readiness/final_analysis/tables/tokens_runtime/token_runtime_summary/token_runtime_summary.csv`
 - SWE-bench process: `../swebench-agent-readiness/final_analysis/tables/rq2_process/rq2_phase_metric_summary/rq2_phase_metric_summary.csv`
 - SWE-bench patch/search shape: `../swebench-agent-readiness/final_analysis/tables/process_and_patch_shape/exploration_process_summary/exploration_process_summary.csv`
 - SWE-bench tokens: `../swebench-agent-readiness/final_analysis/tables/tokens/token_summary/token_summary.csv`
@@ -103,4 +105,4 @@ The combined tables keep only the shared, paper-level metrics. For backend-speci
 - Some SWE-bench complete repos have more than three represented tasks or replicated condition rows; this is why the paired-comparison count is not exactly `10 * 3 * 4`.
 - This is a Codex-centered study, not a universal coding-agent benchmark.
 - Same-task clean/degraded comparisons are the strongest evidence. Clean-baseline failures should not be over-attributed to degradation.
-- Corrected token deltas exclude cached input. LLM-J backend-specific tables still also report total tokens including cached input.
+- Corrected token deltas exclude cached input. Custom-repo backend-specific tables still also report total tokens including cached input.

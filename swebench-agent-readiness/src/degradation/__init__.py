@@ -1,4 +1,4 @@
-"""Degradation helpers for the SWE-bench pivot."""
+"""Degradation helpers for the SWE-bench backend."""
 
 from .comments_docstrings import process_file, strip_comments_and_docstrings
 

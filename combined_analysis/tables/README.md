@@ -1,6 +1,6 @@
 # Tables
 
-Combined tables are derived from the LLM-J and SWE-bench final-analysis exports.
+Combined tables are derived from the custom-repo and SWE-bench final-analysis exports.
 
 - `combined_paired_matrix.csv`: common paired-comparison matrix.
 - `backend_summary.csv`: backend-level counts.

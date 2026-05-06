@@ -1,140 +1,147 @@
 # Replication Guide
 
-This repository has two different kinds of reproducibility.
+This repository supports two levels of reproducibility.
 
-1. **Final-result reproducibility:** rebuild the committed tables, figures, and reports from the anonymized derived data.
-2. **Live experiment reproducibility:** recreate Codex runs from source repositories, degradations, prompts, agent logs, and oracle scoring.
+1. **Final-result reproducibility**: rebuild the committed tables, figures, validation summaries, and statistical tests from included derived data.
+2. **Live experiment reproducibility**: launch new Codex runs for supported custom-repo or SWE-bench tasks.
 
-The root `Makefile` covers both paths with separate targets. The default validation/rebuild targets do not launch new agents, scrape GitHub, clone worktrees, or rebuild the private raw run store. The explicit `llmj-live` and `swebench-live` targets are the live rerun entrypoints and may spend Codex/API time.
+Most reviewers should start with final-result reproducibility. Live reruns are heavier: they require credentials, network access, local Codex setup, repository/task profiles, and enough disk for cloned repositories and disposable workspaces.
+
+You cannot recreate the raw run store from this repository alone. Live reruns are available through explicit targets, but they require credentials, network access, local Codex setup, and supported repo/task profiles. With those pieces in place, the commands below show the intended flow and what each stage produces.
+
+## Requirements
+
+For final-result rebuilds:
+
+- Python and `uv`.
+- No GitHub token.
+- No Codex run.
+- No LLM API call.
+- No source-repo cloning.
+
+For custom-repo live reruns in `custom-repo-agent-readiness/`:
+
+- `GITHUB_TOKEN`, used to scrape pull request metadata and files.
+- Network access to GitHub and package indexes.
+- Git and enough disk for cloned repositories and disposable workspaces.
+- A local Codex CLI installation with working authentication for Stage 5 agent runs.
+- A Stage 1 judge provider. The default command uses local `claude-code`; use another configured provider only if the backend supports it in your environment.
+- A supported `repo_profiles/<repo>.json` entry, or a new profile that defines setup and scoring commands for the target repository.
+
+For SWE-bench live cells in `swebench-agent-readiness/`:
+
+- A local Codex CLI installation with working authentication.
+- Network access and enough disk for task workspaces and Python environments.
+- A supported task/profile entry for the requested SWE-bench instance.
+- Environment tooling needed by the selected task, such as Python build tools and package installers.
+
+## Quick Final-Result Rebuild
+
+From the repository root:
 
 ```bash
 make setup
 make all-check
 make all-rebuild
-make combined-stats
 ```
 
-Live reruns require more: authenticated Codex CLI, network access, GitHub access, enough disk for cloned repositories and run worktrees, and backend-specific task/repository profiles.
+These targets do **not** launch new agents, scrape GitHub, clone worktrees, collect new SWE-bench cells, or contact LLM APIs.
 
-## Before And After Commands
-
-Before this cleanup, the common path was a mix of backend-local `uv run ...` commands, `PYTHONPATH=.` prefixes, and archived helper scripts. For example:
+Focused validation:
 
 ```bash
-cd LLM-J
-uv run python final_rq_analysis/scripts/build_analysis_tables.py
-uv run python final_rq_analysis/scripts/build_figures.py
-
-cd ../swebench-agent-readiness
-PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
-PYTHONPATH=. uv run --extra dev ruff check src tests final_analysis/scripts
-PYTHONPATH=. uv run --extra dev pytest
-PYTHONPATH=. uv run python final_analysis/scripts/build_analysis_tables.py
-PYTHONPATH=. uv run python final_analysis/scripts/build_case_study_manifests.py
-PYTHONPATH=. uv run python final_analysis/scripts/enrich_rq2_metrics.py
-PYTHONPATH=. uv run python final_analysis/scripts/build_figures.py
-PYTHONPATH=. uv run python final_analysis/scripts/organize_outputs.py
-
-uv run python ../combined_analysis/scripts/build_combined_analysis.py
-```
-
-After cleanup, final-result reproduction is:
-
-```bash
-make setup
-make all-check
-make all-rebuild
-```
-
-Focused rebuilds are:
-
-```bash
-make llmj-check
-make llmj-rebuild
+make custom-check
 make swebench-check
+```
+
+Focused rebuilds:
+
+```bash
+make custom-rebuild
 make swebench-rebuild
 make combined-rebuild
 make combined-stats
 ```
 
-Those commands rebuild the paper artifacts. They do not spend Codex runs.
+## What Each Rebuild Does
 
-For live runs, the short commands are:
+| Target | Purpose |
+| --- | --- |
+| `make setup` | Installs or refreshes the two backend Python environments with `uv`. |
+| `make all-check` | Runs both backend validation suites without rebuilding generated report files. |
+| `make all-rebuild` | Rebuilds custom-repo, SWE-bench, and combined result outputs from included data. |
+| `make custom-check` | Runs custom-repo unit tests and compiles final-analysis scripts. |
+| `make custom-rebuild` | Rebuilds custom-repo generated tables and figures from committed final-analysis data. |
+| `make swebench-check` | Validates SWE-bench exports, runs ruff, and runs SWE-bench unit tests. |
+| `make swebench-rebuild` | Rebuilds SWE-bench generated tables, figures, manifests, and validation summaries. |
+| `make combined-rebuild` | Rebuilds cross-backend combined tables and figures. |
+| `make combined-stats` | Rebuilds combined statistical-test outputs. |
+
+Expected final-result flow:
+
+1. `make setup` prepares the Python environments.
+2. `make all-check` verifies the included exports, analysis scripts, lint rules, and tests.
+3. `make all-rebuild` regenerates the result tables, figures, reports, and statistical-test outputs.
+4. `git diff` should show no meaningful changes if the committed outputs already match the source data and generators.
+
+## Custom-Repo Backend
+
+Use `custom-repo-agent-readiness/` when you have a normal GitHub Python repository and want to scrape historical pull requests, select tasks, degrade the repo, run Codex, and score the results.
+
+The custom-repo result is already committed under:
+
+- `custom-repo-agent-readiness/final_analysis/REPORT.md`
+- `custom-repo-agent-readiness/final_analysis/data/`
+- `custom-repo-agent-readiness/final_analysis/tables/`
+- `custom-repo-agent-readiness/final_analysis/figures/`
+
+Rebuild the committed analysis:
 
 ```bash
-make llmj-live REPO=owner/name AGENT=codex-cli REPLICATIONS=3
-make swebench-live INSTANCE=psf__requests-1142 CONDITION=naming REP=0
+make custom-check
+make custom-rebuild
 ```
 
-Useful dry/planning commands:
+Manual equivalent from `custom-repo-agent-readiness/`:
 
 ```bash
-make llmj-plan REPO=owner/name AGENT=codex-cli REPLICATIONS=3
-make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0
-```
-
-## Important Caveat
-
-This project is not a universal "run any Python repo" product. It is a research pipeline that was made reproducible for the repositories and tasks in the study.
-
-The hard part was not just writing a generic degradation script. Historical Python repositories differ in build systems, dependency pins, test runners, packaging layout, Python version support, generated files, and brittle install behavior. Several supported repositories needed profile entries or narrow compatibility fixes before the same pipeline shape worked cleanly. If you point the live pipeline at an unsupported repository or an unsupported SWE-bench task, expect to do admission checks and possibly add repo/task-specific profile data before the run is meaningful.
-
-That limitation is part of the result, not a defect to hide: agent-readiness experiments need both clean abstractions and honest per-repo execution contracts.
-
-## Custom-Repo Backend: LLM-J
-
-Use this backend when you have a normal GitHub Python repository and want end-to-end full results: scrape historical PRs, choose suitable tasks, build degraded historical workspaces, run Codex, parse logs, and score against hidden restored tests.
-
-Run from `LLM-J/`:
-
-```bash
-cd LLM-J
 uv sync --extra dev
-cp .env.example .env
+uv run --extra dev pytest
+uv run python final_analysis/scripts/build_analysis_tables.py
+uv run python final_analysis/scripts/build_figures.py
+uv run python -m py_compile final_analysis/scripts/*.py
 ```
 
-Set any credentials needed for fresh scraping and judging in `.env`. At minimum, fresh GitHub scraping expects a GitHub token. Live agent execution expects a locally installed and authenticated Codex CLI.
+The default rebuild skips `enrich_rq2_metrics.py` because that script refreshes process metrics from raw Codex logs. Those raw logs are not included here.
 
-The one-command path from the repository root is:
+## Custom-Repo Live Rerun
+
+Shortest root command:
 
 ```bash
-make llmj-live REPO=owner/name AGENT=codex-cli REPLICATIONS=3
+make custom-live REPO=owner/name AGENT=codex-cli REPLICATIONS=3
 ```
 
-To stop after candidate selection, audits, and run-plan creation, use:
+Planning-only command:
 
 ```bash
-make llmj-plan REPO=owner/name AGENT=codex-cli REPLICATIONS=3
+make custom-plan REPO=owner/name AGENT=codex-cli REPLICATIONS=3
 ```
 
-Optional knobs:
+The expanded custom-repo live pipeline is:
 
 ```bash
-make llmj-live \
-  REPO=owner/name \
-  REPO_SHORT=name \
-  JUDGE_PROVIDER=claude-code \
-  AGENT=codex-cli \
-  REPLICATIONS=3 \
-  MAX_PRS=300 \
-  AGENT_TIMEOUT=1800
-```
-
-The expanded pipeline below is what `make llmj-live` runs. Replace `owner/name` with your repository and set `REPO_SHORT` if the default short name is not right for your artifact filenames:
-
-```bash
-REPO=owner/name
-REPO_SHORT=name
+cd custom-repo-agent-readiness
 
 uv run python -m src.cli scrape \
-  --repo "$REPO" \
+  --repo owner/name \
   --output-dir candidates \
   --max-prs 300
 
 uv run python -m src.cli evaluate \
   --input-dir candidates \
   --output-dir results \
-  --repo "$REPO_SHORT" \
+  --repo name \
   --provider claude-code
 
 uv run python -m src.cli deep-evaluate \
@@ -142,34 +149,34 @@ uv run python -m src.cli deep-evaluate \
   --results-dir results \
   --output-dir deep_results \
   --clones-dir clones \
-  --repo "$REPO_SHORT"
+  --repo name
 
 uv run python -m src.cli audit-repo \
-  --repo "$REPO" \
+  --repo owner/name \
   --clones-dir clones \
   --output-dir audit_results
 
 uv run python -m src.cli audit-naming \
-  --repo "$REPO" \
+  --repo owner/name \
   --clones-dir clones \
   --output-dir audit_results \
   --live
 
 uv run python -m src.cli probe-stage2 \
-  --repo "$REPO" \
+  --repo owner/name \
   --profiles-dir repo_profiles \
   --clones-dir clones \
   --output-dir probe_results/host_stage2_compare
 
 uv run python -m src.cli build-packet \
-  --repo "$REPO" \
+  --repo owner/name \
   --results-dir results \
   --deep-results-dir deep_results \
   --readiness-dir audit_results \
   --output-dir packets
 
 uv run python -m src.cli build-run-plan \
-  --repo "$REPO" \
+  --repo owner/name \
   --deep-results-dir deep_results \
   --packet-dir packets \
   --candidates-dir candidates \
@@ -178,78 +185,97 @@ uv run python -m src.cli build-run-plan \
   --replications 3
 
 uv run python -m src.cli materialize-runs \
-  --repo "$REPO" \
+  --repo owner/name \
   --run-plan-dir run_plans \
   --clones-dir clones \
   --output-dir .
 
 uv run python -m src.cli execute-runs \
-  --repo "$REPO" \
+  --repo owner/name \
   --run-plan-dir run_plans \
   --clones-dir clones \
   --output-dir . \
-  --agent codex-cli \
-  --agent-timeout-seconds 1800
+  --agent codex-cli
 
 uv run python -m src.cli parse-runs \
-  --repo "$REPO" \
+  --repo owner/name \
   --execution-dir .
 
 uv run python -m src.cli analyze-runs \
-  --repo "$REPO" \
+  --repo owner/name \
   --stage6-dir .
 ```
 
-The practical "before vs after" for live LLM-J runs is less about one old command becoming one new command, and more about having a documented sequence instead of remembering scattered Stage 4/5/6 invocations:
+Unsupported repositories may require new or updated `repo_profiles/` entries before historical setup, degradation, and scoring are meaningful.
 
-| Step | Command |
-| --- | --- |
-| Find candidate PRs | `uv run python -m src.cli scrape ...` |
-| Judge/select tasks | `uv run python -m src.cli evaluate ...` and `deep-evaluate ...` |
-| Check repo/degradation readiness | `uv run python -m src.cli audit-repo ...`, `audit-naming ...`, `probe-stage2 ...` |
-| Build experiment packet/plan | `uv run python -m src.cli build-packet ...`, `build-run-plan ...` |
-| Create degraded workspaces | `uv run python -m src.cli materialize-runs ...` |
-| Spend Codex runs | `uv run python -m src.cli execute-runs ... --agent codex-cli` |
-| Parse and summarize | `uv run python -m src.cli parse-runs ...`, `analyze-runs ...` |
+Custom-repo live flow:
 
-For the committed paper results, the source-of-truth final analysis is already present under `LLM-J/final_rq_analysis/`. Rebuild it with:
+| Stage | Command | What it does | Main output |
+| --- | --- | --- | --- |
+| Candidate scrape | `scrape` | Reads merged GitHub PRs and saves candidate metadata, file paths, and diffs. | `candidates/` |
+| Initial judge | `evaluate` | Uses the configured judge provider to shortlist plausible bug-fix PRs. | `results/` |
+| Mechanical admission | `deep-evaluate` | Replays candidate patches in isolated clones and checks that hidden bug-fix tests behave correctly. | `deep_results/` |
+| Repo readiness | `audit-repo`, `audit-naming`, `probe-stage2` | Checks whether setup, tests, naming transforms, and scoring commands are usable for the repo. | `audit_results/`, `probe_results/` |
+| Task packet | `build-packet` | Combines selected PRs, test oracles, and readiness evidence into task inputs. | `packets/` |
+| Run plan | `build-run-plan` | Expands tasks into clean/degraded conditions and replications for the selected agent. | `run_plans/` |
+| Workspace materialization | `materialize-runs` | Creates one isolated workspace per planned run and applies exactly one degradation. | `runs/` workspaces |
+| Agent execution | `execute-runs` | Runs Codex in each planned workspace and records logs, patches, and exit state. | `runs/*/logs/`, `result.json` |
+| Parse and score | `parse-runs`, `analyze-runs` | Extracts process metrics, restores hidden tests, scores target fixes and regressions, and builds analysis slices. | Stage 6/7 metrics and matrices |
 
-```bash
-make llmj-check
-make llmj-rebuild
-```
+`make custom-plan` stops after the run-plan stage. Use it to confirm that scraping, judging, admission, repo readiness, and task expansion make sense before spending agent runtime. `make custom-live` continues into workspace materialization, Codex execution, parsing, and scoring.
 
 ## SWE-bench Backend
 
-Use this backend when you want paired clean-vs-degraded Codex runs on supported SWE-bench Verified task IDs. If you have an arbitrary GitHub repo rather than a SWE-bench instance ID, use LLM-J instead.
+Use `swebench-agent-readiness/` when you want paired clean-vs-degraded Codex runs on supported SWE-bench Verified task IDs.
 
-Run from `swebench-agent-readiness/`:
+The SWE-bench result is already committed under:
 
-```bash
-cd swebench-agent-readiness
-uv sync --extra dev
-```
+- `swebench-agent-readiness/final_analysis/REPORT.md`
+- `swebench-agent-readiness/results/`
+- `swebench-agent-readiness/final_analysis/data/`
+- `swebench-agent-readiness/final_analysis/tables/`
+- `swebench-agent-readiness/final_analysis/figures/`
 
-The committed final analysis is rebuilt with:
+Rebuild the committed analysis:
 
 ```bash
 make swebench-check
 make swebench-rebuild
 ```
 
-For a live one-cell rerun, use the root `make` target. It fetches the SWE-bench task snapshot, loads the committed eligibility profile, materializes clean and degraded workspaces, prepares the Python environment, runs Codex on both workspaces, replays the oracle tests, and writes comparison artifacts.
+Manual equivalent from `swebench-agent-readiness/`:
+
+```bash
+uv sync --extra dev
+PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
+PYTHONPATH=. uv run --extra dev ruff check src tests final_analysis/scripts
+PYTHONPATH=. uv run --extra dev pytest
+
+PYTHONPATH=. uv run python final_analysis/scripts/build_analysis_tables.py
+PYTHONPATH=. uv run python final_analysis/scripts/build_case_study_manifests.py
+PYTHONPATH=. uv run python final_analysis/scripts/enrich_rq2_metrics.py
+PYTHONPATH=. uv run python final_analysis/scripts/build_figures.py
+PYTHONPATH=. uv run python final_analysis/scripts/organize_outputs.py
+PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
+```
+
+`build_manual_audit.py` is not part of the normal rebuild because it checks raw agent logs under `runs/`.
+
+## SWE-bench Live Cell
+
+Run one supported task/condition/replication cell:
 
 ```bash
 make swebench-live INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 ```
 
-Dry setup/configuration check without spending Codex:
+Dry setup/configuration check without spending Codex time:
 
 ```bash
 make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 ```
 
-For smoke tests that should not touch the submission tree, set `OUTPUT_ROOT`:
+For disposable smoke tests, write outside the repository:
 
 ```bash
 make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0 OUTPUT_ROOT=/tmp/cs580-swebench-smoke
@@ -261,26 +287,35 @@ Backend-local equivalent:
 cd swebench-agent-readiness
 make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0 SKIP_AGENT=1
-make run-cell INSTANCE=psf__requests-1142 CONDITION=naming REP=0 SKIP_AGENT=1 OUTPUT_ROOT=/tmp/cs580-swebench-smoke
 ```
 
-The lower-level script still supports options such as `--output-root`, `--source-clone`, `--snapshot-path`, and `--skip-agent`:
+Lower-level options:
 
 ```bash
 cd swebench-agent-readiness
 PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py --help
 ```
 
-The SWE-bench backend is less productized than the LLM-J backend. Its reusable modules are in `src/`, its supported task profiles are in `src/profiles/`, and historical full-matrix execution provenance is archived under `archive/provenance/`. Recreating the full matrix means iterating the supported `instance_id`, condition, and replication combinations, then rebuilding the final exports and figures.
+The SWE-bench backend is profile-backed. Unsupported task IDs may need new eligibility/profile JSON and environment triage before they can be compared fairly.
+
+SWE-bench live flow:
+
+1. The runner loads the requested instance profile and condition.
+2. It materializes a clean task workspace and a degraded task workspace.
+3. With `SKIP_AGENT=1`, it stops after setup/configuration checks. This is the cheap smoke-test path.
+4. Without `SKIP_AGENT=1`, it runs Codex on the clean and degraded workspaces.
+5. It replays the oracle tests, parses Codex logs, and writes comparison outputs for that cell.
+
+Use `make swebench-dry` first when checking a machine or a new output directory. Use `make swebench-live` only after dry setup passes.
 
 ## What Is Not Included
 
-The anonymous repository intentionally excludes:
+This repository intentionally excludes:
 
 - raw Codex run directories;
 - cloned source repositories and disposable worktrees;
 - virtual environments and package caches;
 - local Codex authentication state;
-- private raw logs used only to refresh process metrics.
+- raw logs used only to refresh process metrics.
 
-The derived tables, reports, figures, run plans, profiles, and provenance needed for the submitted analysis are included.
+The included derived tables, reports, figures, profiles, source exports, validation scripts, and provenance files are the reproducible evidence layer. Live reruns generate additional local planning and run outputs that are intentionally ignored by Git.

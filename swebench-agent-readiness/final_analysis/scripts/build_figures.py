@@ -34,7 +34,13 @@ def save_all(fig: plt.Figure, group: str, stem: str) -> None:
     target = FIGURE_DIR / group
     target.mkdir(parents=True, exist_ok=True)
     for ext in ["png", "pdf", "svg"]:
-        fig.savefig(target / f"{stem}.{ext}", bbox_inches="tight", dpi=220)
+        path = target / f"{stem}.{ext}"
+        fig.savefig(path, bbox_inches="tight", dpi=220)
+        if ext == "svg":
+            path.write_text(
+                "\n".join(line.rstrip() for line in path.read_text(encoding="utf-8").splitlines()) + "\n",
+                encoding="utf-8",
+            )
     plt.close(fig)
 
 

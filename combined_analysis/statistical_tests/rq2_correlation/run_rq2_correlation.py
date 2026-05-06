@@ -6,11 +6,11 @@ correlations for every (bootstrap_delta, execution_delta) pair on the
 SWE-bench paired comparison matrix. Outputs CSVs, a markdown narrative,
 and a heatmap PNG.
 
-Phase definitions (from LLM-J/docs/experimental_pipeline.md Stage 6):
+Phase definitions (from custom-repo-agent-readiness/docs/pipeline.md Stage 6):
 - Bootstrap = events before the first meaningful code edit.
 - Execution = events from the first edit onward.
 
-Only the SWE-bench backend exposes the phase split. LLM-J runs are excluded
+Only the SWE-bench backend exposes the phase split. custom-repo runs are excluded
 because the enriched matrix does not carry bootstrap_*/execution_* columns.
 
 All outputs land in this script's own directory.
@@ -430,7 +430,7 @@ See `rq2_correlation_heatmap.png` for the summary figure.
 
 - **Source:** `swebench-agent-readiness/final_analysis/data/rq2_phase_delta_matrix.csv`
 - **Unit of analysis:** paired comparison (clean vs. degraded) — {n_pairs} pairs.
-- **Backend:** SWE-bench only. The LLM-J enriched matrix does not expose `bootstrap_*` / `execution_*` columns, so this analysis cannot be pooled across both backends.
+- **Backend:** SWE-bench only. The custom-repo enriched matrix does not expose `bootstrap_*` / `execution_*` columns, so this analysis cannot be pooled across both backends.
 - **Bootstrap metrics tested:** event count, command count, failed commands, test commands, failed test commands (all `_delta` versions).
 - **Execution metrics tested:** same five families on the post-first-edit phase.
 
@@ -458,7 +458,7 @@ See `rq2_correlation_heatmap.png` for the summary figure.
 - A correlation between two deltas means: **when degradation perturbs bootstrap, it tends to perturb execution in the same (or opposite) direction.** It does *not* prove that bootstrap behavior causes execution behavior — both could share an upstream cause (the degradation itself, or task difficulty).
 - Same-row "x event count" vs. "y event count" correlations are mechanically related: both phases of a longer-than-clean run will tend to be longer in absolute terms. The interesting cells are off-diagonal — e.g., does extra bootstrap *failed-command* activity predict more execution test failures?
 - This is paired delta analysis, so repo and task identity are partialled out *within the paired structure*. Cross-task variation still drives a lot of the spread.
-- LLM-J is omitted by data availability, not by design. Re-running this analysis after enriching the LLM-J matrix with phase-split metrics would let it pool across both backends.
+- custom-repo is omitted by data availability, not by design. Re-running this analysis after enriching the custom-repo matrix with phase-split metrics would let it pool across both backends.
 """
     (HERE / "RQ2_CORRELATION.md").write_text(report, encoding="utf-8")
 

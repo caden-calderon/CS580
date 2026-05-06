@@ -1,6 +1,6 @@
 # SWE-bench Agent Readiness Study
 
-This repository contains the SWE-bench branch of the LLM-J degradation study. It asks a focused question:
+This folder contains the SWE-bench backend for the agent-readiness degradation study. It asks a focused question:
 
 > When the same bug-fix task is run in a clean workspace and in a deliberately degraded workspace, which codebase properties measurably change Codex's repair success or repair process?
 
@@ -12,7 +12,7 @@ The clearest measured signal is naming quality. In this matrix, all 11 cases whe
 
 The process evidence is useful but weaker. Other degradations changed search, validation behavior, patch shape, or token use, but those process shifts did not translate into the same strong outcome-damage signal.
 
-The readiness-tool conclusion should stay narrow: these data support a naming/semantic-navigation risk signal better than a broad all-purpose readiness score.
+For readiness tooling, the conclusion is narrow: these data support a naming/semantic-navigation risk signal better than a broad all-purpose readiness score.
 
 ## Read Order
 
@@ -24,7 +24,7 @@ Start here:
 4. `final_analysis/appendices/` for methods, audit details, and row-level backup.
 5. `../REPLICATION.md` for live Codex rerun commands.
 
-`START_HERE.md` was removed because the root README now serves that role.
+The root `../README.md` explains how this backend fits into the full two-backend study.
 
 ## Repository Map
 
@@ -33,8 +33,8 @@ Start here:
 - `src/`: reusable code for task filtering, degradations, Codex harnessing, oracle replay, and packet parsing.
 - `tests/`: unit tests for the reusable code.
 - `schemas/`: JSON schema for task eligibility/profile files.
-- `docs/`: current docs index. Historical drafts were moved out of the front door.
-- `archive/`: historical notes, run-provenance files, and older packaged outputs.
+- `docs/`: current docs index.
+- `archive/`: provenance files that support the final analysis. The path names under `archive/provenance/dev/active/` are historical, not current working instructions.
 - `runs/`: local raw run artifacts. This folder is intentionally ignored by Git.
 
 ## Headline Counts
@@ -70,7 +70,7 @@ make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 
 `make check` and `make rebuild` only validate and rebuild analysis outputs. They do not launch new SWE-bench/Codex experiment runs. The root `make swebench-live ...` target is the explicit live rerun entrypoint.
 
-`make rebuild` skips `build_manual_audit.py` because that script verifies raw agent logs under `runs/`, which are intentionally excluded from the anonymous repository. Use it only when running against the private raw artifact store.
+`make rebuild` skips `build_manual_audit.py` because that script verifies raw agent logs under `runs/`. Use it only when running against the raw run store.
 
 ## Manual Rebuild
 
@@ -91,7 +91,7 @@ PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
 
 ## Live Agent Cell
 
-The public live-rerun wrapper runs one supported SWE-bench task, one degradation, and one replication through materialization, Codex execution, oracle replay, and comparison artifact writing:
+The live-rerun wrapper runs one supported SWE-bench task, one degradation, and one replication through materialization, Codex execution, oracle replay, and comparison writing:
 
 ```bash
 make swebench-live INSTANCE=psf__requests-1142 CONDITION=naming REP=0
@@ -99,10 +99,10 @@ make swebench-live INSTANCE=psf__requests-1142 CONDITION=naming REP=0
 
 Use `make swebench-dry INSTANCE=psf__requests-1142 CONDITION=naming REP=0` for a dry materialization/configuration check. Use `PYTHONPATH=. uv run python scripts/run_codex_oracle_cell.py --help` for lower-level options.
 
-Set `OUTPUT_ROOT=/tmp/cs580-swebench-smoke` when you want a disposable smoke run outside the submission tree.
+Set `OUTPUT_ROOT=/tmp/cs580-swebench-smoke` when you want a disposable smoke run outside the repository.
 
 The SWE-bench backend is intentionally profile-backed. Unsupported tasks may need new eligibility/profile JSON and environment triage before they can be compared fairly.
 
-## Notes For GitHub
+## Ignored Local Outputs
 
-The repo is designed to be pushed without local raw run logs. `runs/`, caches, virtual environments, and generated Python bytecode are ignored. Historical material that explains how the experiment developed lives in `archive/` instead of the main read path.
+The repo is designed to stay readable without local raw run logs. `runs/`, caches, virtual environments, and generated Python bytecode are ignored. Provenance that supports the final analysis lives in `archive/provenance/`.

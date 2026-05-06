@@ -12,15 +12,15 @@ CONDITION ?= naming
 REP ?= 0
 OUTPUT_ROOT ?= .
 
-.PHONY: help setup llmj-check llmj-rebuild llmj-plan llmj-live swebench-check swebench-rebuild swebench-live swebench-dry combined-rebuild combined-stats all-check all-rebuild
+.PHONY: help setup custom-check custom-rebuild custom-plan custom-live swebench-check swebench-rebuild swebench-live swebench-dry combined-rebuild combined-stats all-check all-rebuild
 
 help:
 	@echo "Common targets:"
 	@echo "  make setup             Install/update backend environments with uv"
-	@echo "  make llmj-check        Run custom-repo backend tests and script compile checks"
-	@echo "  make llmj-rebuild      Rebuild custom-repo final-analysis artifacts"
-	@echo "  make llmj-plan REPO=owner/name"
-	@echo "  make llmj-live REPO=owner/name AGENT=codex-cli REPLICATIONS=3"
+	@echo "  make custom-check      Run custom-repo backend tests and script compile checks"
+	@echo "  make custom-rebuild    Rebuild custom-repo final-analysis artifacts"
+	@echo "  make custom-plan REPO=owner/name"
+	@echo "  make custom-live REPO=owner/name AGENT=codex-cli REPLICATIONS=3"
 	@echo "  make swebench-check    Validate the SWE-bench backend exports, lint, and tests"
 	@echo "  make swebench-rebuild  Rebuild SWE-bench final-analysis artifacts"
 	@echo "  make swebench-live INSTANCE=psf__requests-1142 CONDITION=naming REP=0"
@@ -31,23 +31,23 @@ help:
 	@echo "  make all-rebuild       Rebuild both backends and the combined analysis"
 
 setup:
-	cd LLM-J && uv sync --extra dev
+	cd custom-repo-agent-readiness && uv sync --extra dev
 	cd swebench-agent-readiness && uv sync --extra dev
 
-llmj-check:
-	cd LLM-J && uv run --extra dev pytest
-	cd LLM-J && uv run --extra dev python -m py_compile final_rq_analysis/scripts/*.py
+custom-check:
+	cd custom-repo-agent-readiness && uv run --extra dev pytest
+	cd custom-repo-agent-readiness && uv run --extra dev python -m py_compile final_analysis/scripts/*.py
 
-llmj-rebuild:
-	cd LLM-J && uv run python final_rq_analysis/scripts/build_analysis_tables.py
-	cd LLM-J && uv run python final_rq_analysis/scripts/build_figures.py
-	cd LLM-J && uv run python -m py_compile final_rq_analysis/scripts/*.py
+custom-rebuild:
+	cd custom-repo-agent-readiness && uv run python final_analysis/scripts/build_analysis_tables.py
+	cd custom-repo-agent-readiness && uv run python final_analysis/scripts/build_figures.py
+	cd custom-repo-agent-readiness && uv run python -m py_compile final_analysis/scripts/*.py
 
-llmj-plan:
-	cd LLM-J && $(MAKE) live-plan REPO="$(REPO)" REPO_SHORT="$(REPO_SHORT)" JUDGE_PROVIDER="$(JUDGE_PROVIDER)" AGENT="$(AGENT)" REPLICATIONS="$(REPLICATIONS)" MAX_PRS="$(MAX_PRS)"
+custom-plan:
+	cd custom-repo-agent-readiness && $(MAKE) live-plan REPO="$(REPO)" REPO_SHORT="$(REPO_SHORT)" JUDGE_PROVIDER="$(JUDGE_PROVIDER)" AGENT="$(AGENT)" REPLICATIONS="$(REPLICATIONS)" MAX_PRS="$(MAX_PRS)"
 
-llmj-live:
-	cd LLM-J && $(MAKE) live-pipeline REPO="$(REPO)" REPO_SHORT="$(REPO_SHORT)" JUDGE_PROVIDER="$(JUDGE_PROVIDER)" AGENT="$(AGENT)" REPLICATIONS="$(REPLICATIONS)" MAX_PRS="$(MAX_PRS)" AGENT_TIMEOUT="$(AGENT_TIMEOUT)"
+custom-live:
+	cd custom-repo-agent-readiness && $(MAKE) live-pipeline REPO="$(REPO)" REPO_SHORT="$(REPO_SHORT)" JUDGE_PROVIDER="$(JUDGE_PROVIDER)" AGENT="$(AGENT)" REPLICATIONS="$(REPLICATIONS)" MAX_PRS="$(MAX_PRS)" AGENT_TIMEOUT="$(AGENT_TIMEOUT)"
 
 swebench-check:
 	cd swebench-agent-readiness && PYTHONPATH=. uv run python final_analysis/scripts/validate_exports.py
@@ -75,6 +75,6 @@ combined-stats:
 	cd swebench-agent-readiness && uv run python ../combined_analysis/statistical_tests/signed_rank/run_signed_rank_tests.py
 	cd swebench-agent-readiness && uv run python ../combined_analysis/statistical_tests/rq2_correlation/run_rq2_correlation.py
 
-all-check: llmj-check swebench-check
+all-check: custom-check swebench-check
 
-all-rebuild: llmj-rebuild swebench-rebuild combined-rebuild combined-stats
+all-rebuild: custom-rebuild swebench-rebuild combined-rebuild combined-stats

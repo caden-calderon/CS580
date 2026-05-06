@@ -36,12 +36,12 @@ Confidence labels are qualitative, not statistical significance tests.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | C10 | Type-hints do not matter for Codex repair performance. | RQ1 | Current outcome table | `tables/outcomes/type_hints_surface_summary/type_hints_surface_summary.*` | 19/30 type-hints rows have zero or one annotation node; selected surfaces often cannot test the condition. | weak | `REPORT.md`, `appendices/detailed_results.md` | Safer claim: type-hints was low-signal in this matrix. |
 | C11 | Degraded cheaper rows mean degradation helped. | RQ1/RQ2 | Token deltas | `tables/tokens/degraded_cheaper_cases/degraded_cheaper_cases.*` | Stochasticity and shorter failed/alternate paths can reduce tokens. | weak | `appendices/detailed_results.md` | Use as "weird cases," not as benefit evidence. |
-| C12 | Static readiness checklists predict Codex task performance. | RQ3 | External comparison idea | `REPORT.md`, `appendices/detailed_results.md` | Static tools were not run on these repos. | unsupported | `REPORT.md`, `appendices/detailed_results.md` | Future work only. |
+| C12 | Static readiness checklists predict Codex task performance. | RQ3 | External comparison idea | `REPORT.md`, `appendices/detailed_results.md` | Static checklist criteria were not calibrated against these paired outcomes. | unsupported | `REPORT.md`, `appendices/detailed_results.md` | Future work only. |
 
 ## Not Supported
 
 | ID | Claim | RQ | Evidence type | Supporting artifacts | Counterexamples | Confidence | Writeup | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | N1 | All degraded failures were caused by the degradation. | RQ1 | Paired clean-already-failed analysis | `tables/outcomes/baseline_hard_tasks/baseline_hard_tasks.*` | 27 rows failed clean. | unsupported | `threats_to_validity.md` | Must compare clean and degraded side. |
-| N2 | Factory-style readiness tools are wrong. | RQ3 | External claim comparison | `REPORT.md`, `appendices/detailed_results.md` | We did not run Factory on these repos. | unsupported | `REPORT.md`, `appendices/detailed_results.md` | Say challenged/narrowed/under-validated instead. |
+| N2 | Broad checklist readiness is already outcome-validated. | RQ3 | External claim comparison | `REPORT.md`, `appendices/detailed_results.md` | This matrix was not a head-to-head validation of static readiness tools. | unsupported | `REPORT.md`, `appendices/detailed_results.md` | Say challenged, narrowed, or under-calibrated instead. |
 | N3 | RQ2 proves a complete readiness dimensionality model. | RQ2 | Process metrics only | `tables/rq2_process/rq2_phase_metric_summary/rq2_phase_metric_summary.*` | Missing timestamps and phase-token splits. | unsupported | `REPORT.md`, `appendices/detailed_results.md` | RQ2 remains supporting. |

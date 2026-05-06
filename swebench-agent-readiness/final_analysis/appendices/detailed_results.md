@@ -17,7 +17,7 @@ Condition details:
 - `remove_tests`: no clean-pass to degraded-fail cases and no regression-damage rows; visible mainly through changed patch/test targets, validation behavior, and exploration efficiency loss.
 - `type_hints`: no outcome damage and one clean-failure to degraded-success row; interpretation is low-confidence because 19/30 type-hints rows had zero or one annotation node, including 16 zero-annotation surfaces.
 
-The paired design matters. There are 27 rows where the clean run already failed. These cannot be counted as degradation-caused target failures. The bundle separates:
+The paired design matters. There are 27 rows where the clean run already failed. These cannot be counted as degradation-caused target failures. The analysis separates:
 
 - clean-pass to degraded-fail cases: `../tables/outcomes/transition_table/transition_table.*`
 - target-test failure deltas: `../tables/overview/condition_summary/condition_summary.*`
@@ -37,7 +37,7 @@ Outcome-stable complete repos include Sphinx and Django under this selected task
 
 ## RQ2 Detailed Notes
 
-RQ2 asks whether agent-readiness appears multi-dimensional in process behavior. In this bundle, RQ2 is supporting evidence, not the headline result.
+RQ2 asks whether agent-readiness appears multi-dimensional in process behavior. In this analysis, RQ2 is supporting evidence, not the headline result.
 
 The RQ2 export has 256 phase rows: clean and degraded sides for each of 128 comparisons. It recovers action-count metrics from existing Codex JSONL logs:
 
@@ -72,11 +72,7 @@ Many paired comparisons preserve official target success while changing cost, fi
 
 ## RQ3 Detailed Notes
 
-Original RQ3 asked:
-
-> How accurately can an agent-in-the-loop scoring tool predict codebase agent-readiness compared to static heuristic approaches?
-
-The current SWE-bench pivot results do not justify building a broad general-purpose agent-readiness scoring tool from the tested dimensions.
+The SWE-bench results do not justify building a broad general-purpose agent-readiness scoring tool from the tested dimensions.
 
 Naming was the dominant repeated outcome signal. Comments/docstrings and remove-tests were more often process-, cost-, validation-, or patch-shape-visible. Type-hints was underpowered because many selected task surfaces had zero or near-zero annotation nodes.
 
@@ -88,7 +84,7 @@ Factory-style readiness context:
 - Factory command docs describe language detection, sub-application discovery, criteria evaluation, report storage, and level scoring.
 - Factory's launch post frames readiness as multiple technical pillars and mostly binary/file/configuration-style checks.
 
-Our evidence should not be phrased as "Factory is wrong." It challenges, narrows, or weakens broad checklist-style claims in this SWE-bench bug-fix setting. Engineering hygiene can still be valuable even when a specific dimension does not measurably reduce Codex repair success in this matrix.
+Our evidence challenges, narrows, or weakens broad checklist-style claims in this SWE-bench bug-fix setting. Engineering hygiene can still be valuable even when a specific dimension does not measurably reduce Codex repair success in this matrix.
 
 Future work:
 

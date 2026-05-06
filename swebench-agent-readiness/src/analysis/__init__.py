@@ -1,4 +1,4 @@
-"""Analysis packet contracts for the SWE-bench pivot."""
+"""Analysis packet contracts for the SWE-bench backend."""
 
 from .comparison_packet import (
     ComparisonPacket,

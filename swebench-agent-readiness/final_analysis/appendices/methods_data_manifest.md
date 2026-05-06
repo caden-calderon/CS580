@@ -1,10 +1,10 @@
 # Methods And Data Manifest Appendix
 
-This appendix keeps terminology, method details, and artifact locations out of the main report.
+This appendix defines terminology, method details, and artifact locations for the SWE-bench analysis.
 
 ## Glossary
 
-| Term | Plain-language meaning |
+| Term | Meaning |
 | --- | --- |
 | Clean run | Codex ran on the original SWE-bench task workspace. |
 | Degraded run | Codex ran on the same task after one codebase property was intentionally degraded. |
@@ -23,11 +23,11 @@ This appendix keeps terminology, method details, and artifact locations out of t
 | Changed-file breadth | Number of files in the final patch. Higher can mean broader changes or a more scattered repair strategy. |
 | Oracle replay | The scoring step that restores official SWE-bench tests, runs them, and records target/regression outcomes. |
 
-## Pivot Rationale
+## Why SWE-bench
 
-This lane pivoted from custom PR mining to SWE-bench Verified because the parent custom-repo lane was expensive to reconstruct historically. SWE-bench Verified provided a controlled bug-fix substrate with official task metadata, known base commits, target/regression test splits, and a practical path to paired clean-vs-degraded comparisons.
+SWE-bench Verified provides controlled bug-fix tasks with official task metadata, known base commits, target/regression test splits, and a practical path to paired clean-vs-degraded comparisons.
 
-This is not a second copy of the parent `LLM-J` custom-repo pipeline. Parent artifacts may be read for context, but this bundle is scoped to the SWE-bench agent-readiness study.
+This backend is separate from the custom historical-PR backend. It uses the same research design, but it relies on SWE-bench task metadata and oracle replay rather than custom PR scraping and mechanical PR admission.
 
 ## Design
 
@@ -101,7 +101,7 @@ Copied into:
 
 ## Raw Artifact Locations
 
-Do not copy these into the final folder:
+These raw files are local provenance inputs and are not copied into the final analysis folder:
 
 - comparison JSON: `archive/provenance/dev/active/bootstrap-2026-04-22/*_oracle_comparison.json`
 - run directories: `runs/<instance_id>/codex-cli/<condition>/rep_<n>/`

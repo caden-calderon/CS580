@@ -1,6 +1,6 @@
 # Threats to Validity / Limitations
 
-Keep this section close to any report or slide deck that uses the SWE-bench pivot results. The strongest result is naming, but the experiment is still a bounded study.
+Keep this section close to any report or slide deck that uses the SWE-bench results. The strongest result is naming, but the experiment is still a bounded study.
 
 ## Experimental Scope
 
@@ -36,7 +36,7 @@ Keep this section close to any report or slide deck that uses the SWE-bench pivo
 - **Historical dependency reconstruction**: local helpers approximate old package environments and may introduce host-specific behavior.
 - **Bootstrap fragility**: Sphinx, PyLint, Astropy, Matplotlib, and other historical stacks required compatibility handling.
 - **Known exclusions**: `psf__requests-2317` was avoided because the official oracle path hung; Flask could not fill a full repo because only one compact Verified task was available.
-- **Raw artifacts remain external**: the final folder contains lightweight exports and summaries, not copied worktrees or full run directories.
+- **Raw run outputs remain external**: the final folder contains lightweight exports and summaries, not copied worktrees or full run directories.
 
 ## RQ3 Limits
 

@@ -42,7 +42,7 @@ The remove-tests condition is easy to misread. It changed what Codex could see w
 
 A fully complete repo means at least three selected tasks from that repo, with all four degradation types represented for each selected task.
 
-## Terms You Need
+## Key Terms
 
 - **Target tests**: official tests that check whether the bug was fixed.
 - **Regression tests**: official tests that were already passing and should keep passing.
@@ -100,13 +100,15 @@ The best simple takeaway is: final pass/fail parity does not mean process parity
 
 Important caveat: current logs do not support reliable timing claims, time-to-first-edit claims, or phase-specific token claims. RQ2 uses recovered action-count metrics, so frame it as suggestive process evidence.
 
-## RQ3: Should We Build A Broad Readiness Tool?
+## RQ3: Scoring Tool Versus Static Heuristics
+
+The original RQ3 asked whether an agent-in-the-loop scoring tool could predict codebase agent-readiness more accurately than static heuristic approaches.
 
 Not from these results alone.
 
 The evidence supports a narrower conclusion: naming and semantic navigation look important for Codex on these SWE-bench bug-fix tasks. Other dimensions are weaker, noisier, or visible mainly in process metrics.
 
-A broad readiness score would need calibration against actual agent outcomes. Without that, it risks becoming a checklist that sounds useful but is not proven to predict repair success.
+A broad readiness score would need calibration against actual agent outcomes. Without that, it risks becoming a checklist that sounds useful but is not proven to predict repair success. In this matrix, a broad tool-vs-heuristic accuracy comparison would overstate the evidence because naming was the only strong repeated outcome signal.
 
 The better RQ3 takeaway is:
 
@@ -124,7 +126,7 @@ For slides or a short writeup, use:
 - `figures/outcomes/task_success_rate_by_condition_ci/task_success_rate_by_condition_ci.png`: success-rate view by condition.
 - `figures/tokens/paired_token_delta_by_condition/paired_token_delta_by_condition.png`: token-cost spread.
 - `claim_ledger.md`: exact claim boundaries.
-- `threats_to_validity.md`: limitations to keep attached to the result.
+- `threats_to_validity.md`: study limits.
 
 ## Safer Wording
 

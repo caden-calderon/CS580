@@ -1,13 +1,13 @@
 # SWE-bench Agent Readiness Final Analysis
 
-This folder is the final analysis bundle for the SWE-bench agent-readiness study.
+This folder contains the final SWE-bench analysis for the agent-readiness study.
 
 ## Read Order
 
 Suggested read order:
 
 1. `REPORT.md`: the main result narrative, including RQ1, RQ2, and RQ3.
-2. `threats_to_validity.md`: limitations to keep attached to the result.
+2. `threats_to_validity.md`: study limits.
 3. `claim_ledger.md`: exact claim boundaries and safer wording.
 4. `appendices/README.md`: backup material for audit, methods, data, and detailed row-level examples.
 

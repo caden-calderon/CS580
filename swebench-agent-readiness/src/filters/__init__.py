@@ -1,4 +1,4 @@
-"""Eligibility filtering contracts for the SWE-bench pivot."""
+"""Eligibility filtering contracts for the SWE-bench backend."""
 
 from .eligibility import (
     CONDITIONS,

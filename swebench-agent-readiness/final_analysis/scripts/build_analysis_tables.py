@@ -372,7 +372,7 @@ def public_path_text(value: object) -> object:
     if not isinstance(value, str):
         return value
     text = value
-    legacy_pivot_marker = "LLM-J/" + "swebench_" + "pivot/"
+    legacy_pivot_marker = "swebench_" + "pivot/"
     for marker in [legacy_pivot_marker, "swebench-agent-readiness/"]:
         marker_index = text.find(marker)
         if marker_index >= 0:

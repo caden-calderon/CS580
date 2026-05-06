@@ -1,12 +1,12 @@
 # Statistical Tests
 
-Two follow-up statistical analyses on top of the descriptive bundle in
+Two follow-up statistical analyses on top of the descriptive analysis in
 `combined_analysis/`. Each lives in its own subfolder and writes all
 outputs there.
 
 | Subfolder | What it tests | Source data | Backends |
 | --- | --- | --- | --- |
-| [signed_rank/](signed_rank/) | Wilcoxon signed-rank tests on per-pair clean-vs-degraded deltas | `combined_analysis/data/combined_paired_matrix.csv` | LLM-J + SWE-bench (pooled) |
+| [signed_rank/](signed_rank/) | Wilcoxon signed-rank tests on per-pair clean-vs-degraded deltas | `combined_analysis/data/combined_paired_matrix.csv` | custom-repo + SWE-bench (pooled) |
 | [rq2_correlation/](rq2_correlation/) | Bootstrap × execution phase correlations + per-condition effect sizes | `swebench-agent-readiness/final_analysis/data/rq2_phase_delta_matrix.csv` | SWE-bench only |
 
 ## Prerequisites
@@ -38,7 +38,8 @@ Run from the repository root (the parent of `combined_analysis/`).
 ### Signed-rank tests
 
 ```bash
-python combined_analysis/statistical_tests/signed_rank/run_signed_rank_tests.py
+cd swebench-agent-readiness
+uv run python ../combined_analysis/statistical_tests/signed_rank/run_signed_rank_tests.py
 ```
 
 
@@ -68,13 +69,14 @@ metric family (the four conditions tested for that metric).
 ### RQ2 bootstrap × execution analysis
 
 ```bash
-python combined_analysis/statistical_tests/rq2_correlation/run_rq2_correlation.py
+cd swebench-agent-readiness
+uv run python ../combined_analysis/statistical_tests/rq2_correlation/run_rq2_correlation.py
 ```
 
 **What it does.** Two related analyses on the SWE-bench paired comparison
 matrix. Bootstrap = events before the first meaningful code edit;
 execution = events from the first edit onward
-(`LLM-J/docs/experimental_pipeline.md`, Stage 6).
+(`custom-repo-agent-readiness/docs/pipeline.md`, Stage 6).
 
 1. **Phase × phase correlation.** Spearman (rank-based, primary) and
    Pearson (linear, secondary) correlation between every
@@ -86,7 +88,7 @@ execution = events from the first edit onward
    `scipy.stats.wilcoxon`. Bounded `[-1, +1]`. Holm correction across
    all 40 cells (10 metrics × 4 conditions).
 
-This analysis is **SWE-bench-only** because the LLM-J enriched matrix
+This analysis is **SWE-bench-only** because the custom-repo enriched matrix
 does not expose phase-split columns.
 
 **Outputs (overwritten on each run, all in `rq2_correlation/`):**
@@ -104,7 +106,7 @@ does not expose phase-split columns.
 - All tests use `H0: no shift / no association` and report two-sided p-values with Holm-Bonferroni correction. Significance stars in figures are based on Holm-adjusted p-values: `***` p < 0.001, `**` p < 0.01, `*` p < 0.05.
 - For count metrics with many ties at zero, `n_nonzero` is much smaller than `n_pairs`. Treat marginal p-values cautiously and check the raw counts.
 - These are paired marginal tests, not multi-factor models. They tell you whether each effect is detectable on average, not how effects interact.
-- `rq2_correlation/` cannot be pooled across backends until the LLM-J enriched matrix is enriched with bootstrap/execution phase splits.
+- `rq2_correlation/` cannot be pooled across backends until the custom-repo enriched matrix is enriched with bootstrap/execution phase splits.
 
 ## Rebuilding the input data
 

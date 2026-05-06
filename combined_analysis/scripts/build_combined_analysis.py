@@ -3,7 +3,7 @@
 
 The two backend studies have different raw shapes:
 
-- LLM-J custom-repo exports one row per run, including the clean condition.
+- The custom-repo backend exports one row per run, including the clean condition.
 - SWE-bench exports paired clean-vs-degraded rows.
 
 The common unit for the combined analysis is therefore the paired comparison:
@@ -26,8 +26,8 @@ DATA = OUT / "data"
 TABLES = OUT / "tables"
 FIGURES = OUT / "figures"
 
-LLMJ_DIR = ROOT / "LLM-J/final_rq_analysis"
-LLMJ_MATRIX = LLMJ_DIR / "data/enriched_matrix_with_process_metrics.csv"
+CUSTOM_REPO_DIR = ROOT / "custom-repo-agent-readiness/final_analysis"
+CUSTOM_REPO_MATRIX = CUSTOM_REPO_DIR / "data/enriched_matrix_with_process_metrics.csv"
 
 SWEBENCH_DIR = ROOT / "swebench-agent-readiness/final_analysis"
 SWEBENCH_MATRIX = SWEBENCH_DIR / "data/rq1_enriched_analysis_matrix.csv"
@@ -80,7 +80,7 @@ def bool_series(series: pd.Series) -> pd.Series:
 
 
 def custom_pairs() -> pd.DataFrame:
-    df = pd.read_csv(LLMJ_MATRIX)
+    df = pd.read_csv(CUSTOM_REPO_MATRIX)
     df["success"] = df["status"].eq("SUCCESS")
     clean = df[df["condition"] == "clean"].copy()
     degraded = df[df["condition"].isin(CONDITIONS)].copy()
@@ -360,7 +360,13 @@ def to_markdown(df: pd.DataFrame) -> str:
 
 def save_figure(name: str) -> None:
     for suffix in ["png", "pdf", "svg"]:
-        plt.savefig(FIGURES / f"{name}.{suffix}", dpi=220, bbox_inches="tight")
+        path = FIGURES / f"{name}.{suffix}"
+        plt.savefig(path, dpi=220, bbox_inches="tight")
+        if suffix == "svg":
+            path.write_text(
+                "\n".join(line.rstrip() for line in path.read_text(encoding="utf-8").splitlines()) + "\n",
+                encoding="utf-8",
+            )
     plt.close()
 
 
@@ -575,7 +581,7 @@ def write_report(
 
     report = f"""# Combined Agent Readiness Analysis
 
-This folder is the small cross-backend handoff package. It combines the custom-repo backend in `LLM-J/` with the SWE-bench backend in `swebench-agent-readiness/`.
+This folder is the cross-backend synthesis. It combines the custom-repo backend in `custom-repo-agent-readiness/` with the SWE-bench backend in `swebench-agent-readiness/`.
 
 ## Short Answer
 
@@ -640,7 +646,9 @@ Simple read:
 - Files-opened deltas are small in the pooled view, so they should be read as weak search-breadth evidence rather than a headline result.
 - Backend-specific process metrics still matter: custom repos include runtime and validation-command deltas; SWE-bench includes changed-file deltas. See `tables/process_metric_summary_by_backend_condition.csv`.
 
-## RQ3: Readiness Tool Takeaway
+## RQ3: Scoring Tool Versus Static Heuristics
+
+The original RQ3 asked whether an agent-in-the-loop scoring tool could predict codebase agent-readiness more accurately than static heuristic approaches.
 
 Do not build or claim a broad readiness score from these results alone.
 
@@ -648,7 +656,7 @@ The safer conclusion is:
 
 > Across two backends, naming/semantic clarity is the best-supported readiness signal. Broader checklist-style readiness claims need empirical calibration against actual agent outcomes.
 
-That is compatible with static readiness tooling, but it argues the tooling should be calibrated, outcome-backed, and honest about which dimensions are proven versus only plausible.
+That is compatible with static readiness tooling, but it argues the tooling should be calibrated, outcome-backed, and honest about which dimensions are proven versus only plausible. In this dataset, a broad tool-vs-heuristic accuracy comparison would overstate the evidence because only naming had a strong repeated outcome signal.
 
 ## Presentation Figures
 
@@ -665,8 +673,8 @@ That is compatible with static readiness tooling, but it argues the tooling shou
 
 The combined tables keep only the shared, paper-level metrics. For backend-specific detail:
 
-- Custom repos: `../LLM-J/final_rq_analysis/tables/process/rq2_process_metric_summary/rq2_process_metric_summary.csv`
-- Custom repos token/runtime: `../LLM-J/final_rq_analysis/tables/tokens_runtime/token_runtime_summary/token_runtime_summary.csv`
+- Custom repos: `../custom-repo-agent-readiness/final_analysis/tables/process/rq2_process_metric_summary/rq2_process_metric_summary.csv`
+- Custom repos token/runtime: `../custom-repo-agent-readiness/final_analysis/tables/tokens_runtime/token_runtime_summary/token_runtime_summary.csv`
 - SWE-bench process: `../swebench-agent-readiness/final_analysis/tables/rq2_process/rq2_phase_metric_summary/rq2_phase_metric_summary.csv`
 - SWE-bench patch/search shape: `../swebench-agent-readiness/final_analysis/tables/process_and_patch_shape/exploration_process_summary/exploration_process_summary.csv`
 - SWE-bench tokens: `../swebench-agent-readiness/final_analysis/tables/tokens/token_summary/token_summary.csv`
@@ -678,7 +686,7 @@ The combined tables keep only the shared, paper-level metrics. For backend-speci
 - Some SWE-bench complete repos have more than three represented tasks or replicated condition rows; this is why the paired-comparison count is not exactly `10 * 3 * 4`.
 - This is a Codex-centered study, not a universal coding-agent benchmark.
 - Same-task clean/degraded comparisons are the strongest evidence. Clean-baseline failures should not be over-attributed to degradation.
-- Corrected token deltas exclude cached input. LLM-J backend-specific tables still also report total tokens including cached input.
+- Corrected token deltas exclude cached input. Custom-repo backend-specific tables still also report total tokens including cached input.
 """
     (OUT / "REPORT.md").write_text(report, encoding="utf-8")
 
@@ -686,16 +694,16 @@ The combined tables keep only the shared, paper-level metrics. For backend-speci
 
 This is the small, presentation-oriented folder that brings together the two backend studies:
 
-- `../LLM-J/`: custom-repo backend.
+- `../custom-repo-agent-readiness/`: custom-repo backend.
 - `../swebench-agent-readiness/`: SWE-bench backend.
 
-Start with `REPORT.md`. The `tables/` and `figures/` folders contain only the combined summaries most likely to be useful in a paper, deck, or project handoff.
+Start with `REPORT.md`. The `tables/` and `figures/` folders contain only the combined summaries most likely to be useful in a paper, deck, or presentation.
 
-Backend-specific process and token tables stay in each backend's own final-analysis folder. This package links to them from `REPORT.md` rather than copying every detailed table here.
+Backend-specific process and token tables stay in each backend's own final-analysis folder. This folder links to them from `REPORT.md` rather than copying every detailed table here.
 
 ## Rebuild
 
-Run from the parent directory that contains `LLM-J/`, `swebench-agent-readiness/`, and `combined_analysis/`:
+Run from the parent directory that contains `custom-repo-agent-readiness/`, `swebench-agent-readiness/`, and `combined_analysis/`:
 
 ```bash
 python combined_analysis/scripts/build_combined_analysis.py
@@ -722,7 +730,7 @@ This folder intentionally contains only presentation-grade combined figures.
 
     tables_readme = """# Tables
 
-Combined tables are derived from the LLM-J and SWE-bench final-analysis exports.
+Combined tables are derived from the custom-repo and SWE-bench final-analysis exports.
 
 - `combined_paired_matrix.csv`: common paired-comparison matrix.
 - `backend_summary.csv`: backend-level counts.
